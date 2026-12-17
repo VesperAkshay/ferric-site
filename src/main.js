@@ -647,6 +647,7 @@ function wireCommandPalette(stockToggle) {
   if (!dialog || !input || !list || typeof dialog.showModal !== 'function') return;
 
   const items = [
+    { kind: 'SECTION', title: 'Watch the 80-Second Film', sub: 'Problem, architecture, wins, honest limits & v0.8.0', action: () => { location.hash = '#film'; } },
     { kind: 'SECTION', title: 'Overview & Specification', sub: 'What Ferric is, and isn’t', action: () => { location.hash = '#specification'; } },
     { kind: 'SECTION', title: 'Architecture & Seven-Crate Stack', sub: 'B-tree seek, lifecycle explorer, crate rack', action: () => { location.hash = '#architecture'; } },
     { kind: 'SECTION', title: 'Durability & WAL Promise', sub: 'Rollback journal, WAL frames, recovery', action: () => { location.hash = '#durability'; } },
@@ -777,6 +778,101 @@ function wireCommandPalette(stockToggle) {
 }
 
 /* ----------------------------------------------------------------------------
+   CUSTOM FOUNDRY VIDEO PLAYER (PLATE 00.B)
+   ---------------------------------------------------------------------------- */
+
+function wireFilmPlayer() {
+  const shell = $('#film-shell');
+  const video = $('#film-video');
+  const overlayBtn = $('#film-overlay-play');
+  const playBtn = $('#film-play');
+  const muteBtn = $('#film-mute');
+  const fullBtn = $('#film-full');
+  const scrub = $('#film-scrub');
+  const timeEl = $('#film-time');
+  const chapterBtns = $$('#film-chapters [data-seek]');
+  if (!shell || !video || !playBtn || !scrub || !timeEl) return;
+
+  const fmt = (sec) => {
+    const s = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(s / 60);
+    return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  };
+
+  const syncPlayState = () => {
+    const playing = !video.paused && !video.ended;
+    shell.classList.toggle('is-playing', playing);
+    playBtn.textContent = playing ? '[PAUSE]' : '[PLAY]';
+    playBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    playBtn.setAttribute('aria-label', playing ? 'Pause video' : 'Play video');
+  };
+
+  const togglePlay = () => {
+    if (video.paused || video.ended) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  };
+
+  if (overlayBtn) overlayBtn.addEventListener('click', togglePlay);
+  video.addEventListener('click', togglePlay);
+  playBtn.addEventListener('click', togglePlay);
+  video.addEventListener('play', syncPlayState);
+  video.addEventListener('pause', syncPlayState);
+  video.addEventListener('ended', syncPlayState);
+
+  const updateProgress = () => {
+    const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 80;
+    const cur = video.currentTime || 0;
+    scrub.value = String(Math.round((cur / dur) * 1000));
+    timeEl.textContent = `${fmt(cur)} / ${fmt(dur)}`;
+    if (chapterBtns.length) {
+      let activeIdx = 0;
+      chapterBtns.forEach((b, idx) => {
+        if (cur >= Number(b.dataset.seek || 0) - 0.15) activeIdx = idx;
+      });
+      chapterBtns.forEach((b, idx) => b.classList.toggle('is-active', idx === activeIdx));
+    }
+  };
+
+  video.addEventListener('timeupdate', updateProgress);
+  video.addEventListener('loadedmetadata', updateProgress);
+
+  scrub.addEventListener('input', () => {
+    const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 80;
+    video.currentTime = (Number(scrub.value) / 1000) * dur;
+  });
+
+  chapterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = Number(btn.dataset.seek || 0);
+      video.currentTime = t;
+      video.play().catch(() => {});
+      updateProgress();
+    });
+  });
+
+  if (muteBtn) {
+    muteBtn.addEventListener('click', () => {
+      video.muted = !video.muted;
+      muteBtn.textContent = video.muted ? '[MUTED]' : '[SOUND ON]';
+      muteBtn.setAttribute('aria-pressed', video.muted ? 'true' : 'false');
+    });
+  }
+
+  if (fullBtn) {
+    fullBtn.addEventListener('click', () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      } else if (shell.requestFullscreen) {
+        shell.requestFullscreen().catch(() => {});
+      }
+    });
+  }
+}
+
+/* ----------------------------------------------------------------------------
    BOOT
    ---------------------------------------------------------------------------- */
 
@@ -791,6 +887,7 @@ async function boot() {
   wireLedger();
   wireFlow();
   wireBenchmarks();
+  wireFilmPlayer();
 
   // ---- stock toggle ----
   const stockToggle = $('#stock-toggle');

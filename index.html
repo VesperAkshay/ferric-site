@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#E8E4DC" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="robots" content="index, follow" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uUGmDm2m+kyxsQfY9JekgESPCeDIcWy/nB46TozgxMM='; style-src 'self' 'sha256-x0v9BKssj0rSEjXYY8AyqO2EoGI8U+CW7v2Whx1v9f8='; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uUGmDm2m+kyxsQfY9JekgESPCeDIcWy/nB46TozgxMM='; style-src 'self' 'sha256-x0v9BKssj0rSEjXYY8AyqO2EoGI8U+CW7v2Whx1v9f8='; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';" />
   <link rel="canonical" href="https://ferric.tech/" />
   <meta property="og:title" content="Ferric — SQLite Format 3, forged in safe Rust" />
   <meta property="og:description" content="A clean-room SQLite Format 3 engine in safe Rust. Zero C FFI, zero third-party crates, 120,000 differential steps of parity against SQLite 3.54.1." />
@@ -67,7 +67,7 @@
   <link rel="preload" href="assets/fonts/syne-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin />
 
-  <link rel="stylesheet" href="assets/css/site.14377d74.css" />
+  <link rel="stylesheet" href="assets/css/site.2c6bb1f5.css" />
   <noscript>
     <style>
       .core-fallback, .seal-fallback, .btree-fallback, .drum-fallback { display: block !important; }
@@ -245,6 +245,59 @@
           <div class="spec-num f-grotesk">1.89</div>
           <div class="meta spec-label">MSRV · RUST 2024 EDITION</div>
           <p class="spec-note">no C toolchain, no <code>libsqlite3</code>, MIT licensed</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PLATE 00.B — THE FILM (CUSTOM FOUNDRY PLAYER)
+         ====================================================================== -->
+    <section class="plate plate-film band-alt" id="film" aria-labelledby="film-title">
+      <header class="plate-head plate-head--split">
+        <div>
+          <div class="plate-kicker meta"><span class="oxide">BRIEFING / 80-SECOND FILM</span><span>00.B / THE STORY — PROBLEM, ARCHITECTURE, PROOF &amp; HONEST LIMITS</span></div>
+          <h2 class="plate-title f-grotesk" id="film-title">Watch the engine <span class="f-serif italic">in eighty seconds.</span></h2>
+        </div>
+        <div class="film-chapters" id="film-chapters" role="group" aria-label="Jump to video chapter">
+          <button type="button" class="bracket-tab is-active" data-seek="0">01 PROBLEM</button>
+          <button type="button" class="bracket-tab" data-seek="15.875">02 ENGINE</button>
+          <button type="button" class="bracket-tab" data-seek="28.801">03 WINS</button>
+          <button type="button" class="bracket-tab" data-seek="41.343">04 LIMITS</button>
+          <button type="button" class="bracket-tab" data-seek="53.214">05 v0.8</button>
+          <button type="button" class="bracket-tab" data-seek="64.268">06 START</button>
+        </div>
+      </header>
+
+      <div class="film-shell" id="film-shell">
+        <div class="film-stage">
+          <video
+            id="film-video"
+            class="film-video"
+            preload="none"
+            playsinline
+            poster="assets/img/og-card.jpg"
+            aria-label="Ferric 80-second product briefing video covering the problem, 7-crate architecture, benchmark wins, honest bottlenecks, and v0.8.0 roadmap."
+          >
+            <source src="assets/video/ferric-master-film.mp4" type="video/mp4" />
+          </video>
+
+          <button type="button" id="film-overlay-play" class="film-overlay-play" aria-label="Play Ferric product film">
+            <span class="film-play-badge">
+              <span class="film-play-tri" aria-hidden="true">▶</span>
+              <span class="meta">PLAY FILM · 01:20</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="film-controls" aria-label="Video player controls">
+          <button type="button" id="film-play" class="film-btn" aria-label="Play video" aria-pressed="false">[PLAY]</button>
+          <div class="film-scrub-wrap">
+            <label for="film-scrub" class="sr-only">Seek video timeline</label>
+            <input id="film-scrub" class="film-scrub" type="range" min="0" max="1000" value="0" step="1" />
+          </div>
+          <span id="film-time" class="film-time meta" aria-live="off">00:00 / 01:20</span>
+          <button type="button" id="film-mute" class="film-btn" aria-label="Mute audio" aria-pressed="false">[SOUND ON]</button>
+          <button type="button" id="film-full" class="film-btn" aria-label="Toggle fullscreen">[FULL]</button>
         </div>
       </div>
     </section>
@@ -961,6 +1014,6 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
 
   <!-- Embedded 3D geometry + bundled runtime -->
   <script defer src="assets/js/models.fd81bf55.js"></script>
-  <script defer src="assets/js/app.46cbb205.js"></script>
+  <script defer src="assets/js/app.47d29a7b.js"></script>
 </body>
 </html>
