@@ -94,7 +94,12 @@ const server = http.createServer((req, res) => {
   const ext = path.extname(file).toLowerCase();
   let body = fs.readFileSync(file);
   if (ext === '.html') {
-    body = Buffer.from(body.toString('utf8').replace('</body>', `${RELOAD_SNIPPET}\n</body>`));
+    const devHtml = body.toString('utf8')
+      .replace(/assets\/css\/site\.[a-f0-9]{8}\.css/g, 'assets/css/site.css')
+      .replace(/assets\/js\/models\.[a-f0-9]{8}\.js/g, 'assets/js/models.data.js')
+      .replace(/assets\/js\/app\.[a-f0-9]{8}\.js/g, 'assets/js/app.bundle.js')
+      .replace('</body>', `${RELOAD_SNIPPET}\n</body>`);
+    body = Buffer.from(devHtml);
   }
   res.writeHead(200, {
     'Content-Type': MIME[ext] || 'application/octet-stream',

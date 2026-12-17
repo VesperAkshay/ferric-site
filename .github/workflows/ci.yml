@@ -1,0 +1,55 @@
+name: Site CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production assets
+        run: npm run build
+
+      - name: Check for dangerous DOM sinks
+        run: |
+          if grep -rnE "innerHTML|outerHTML|document\.write|eval\(" src/; then
+            echo "Found forbidden DOM sink in src/"
+            exit 1
+          fi
+
+      - name: Verify local assets referenced in index.html exist
+        run: |
+          node -e '
+            const fs = require("fs");
+            const html = fs.readFileSync("index.html", "utf8");
+            const refs = [...html.matchAll(/(?:href|src)="(assets\/[^"]+)"/g)].map((m) => m[1]);
+            for (const r of refs) {
+              if (!fs.existsSync(r)) {
+                console.error("Missing referenced asset:", r);
+                process.exit(1);
+              }
+            }
+            console.log("Verified", refs.length, "local asset references.");
+          '
+
+      - name: Lighthouse audit
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          staticDistDir: .
+          urls: |
+            http://localhost/index.html
+          runs: 1
+          budgetPath: .github/lighthouse-budget.json
