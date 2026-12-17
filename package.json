@@ -1,0 +1,17 @@
+{
+  "name": "sqlite-rs-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "sqlite-rs product site — SQLite Format 3, forged in safe Rust. Sculta-built GLB instrument plates rendered with Three.js.",
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/dev.mjs",
+    "build": "node tools/build.mjs",
+    "build:models": "node tools/build-models.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "lenis": "^1.3.31",
+    "three": "0.180.0"
+  }
+}

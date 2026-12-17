@@ -1,0 +1,4 @@
+Contact: https://github.com/VesperAkshay/sqlite-rs/security/advisories
+Canonical: https://ferric.tech/.well-known/security.txt
+Preferred-Languages: en
+Expires: 2027-12-31T23:59:59Z

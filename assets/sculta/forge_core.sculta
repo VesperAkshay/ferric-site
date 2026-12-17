@@ -1,0 +1,91 @@
+# FORGE CORE — sqlite-rs hero sculpture
+# Cast-iron hex plinth, three 4KB page plates, a WAL ring, and the Fe-26 nameplate.
+# Exported with: sculta eval --strict --scene --out forge_core.glb --render forge_core.png
+
+def hexpts(r) = [(r * cos(pi / 6 + i * pi / 3), r * sin(pi / 6 + i * pi / 3)) for i in range(6)]
+
+# ---------- plinth ----------
+core_base = cyl(3.60, 0.52, segs=6, z0=0)
+  | bevel(top_rim, 0.05, segs=2)
+  | mat("core_iron", color=(0.085, 0.082, 0.078), metallic=0.62, roughness=0.42)
+
+core_inlay = extrude2d(hexpts(3.12), 0.52, 0.555, holes=[hexpts(2.92)])
+  | mat("core_oxide", color=(0.79, 0.23, 0.12), metallic=0.38, roughness=0.38)
+
+_bolts = [cyl(0.13, 0.08, segs=6, z0=0.52, at=(3.34 * cos(pi / 6 + i * pi / 3), 3.34 * sin(pi / 6 + i * pi / 3), 0)) for i in range(6)]
+core_bolts = union(_bolts)
+  | mat("core_brass", color=(0.54, 0.48, 0.36), metallic=0.78, roughness=0.34)
+
+# ---------- page stack ----------
+core_page_0 = box(4.00, 4.00, 0.22, z0=0)
+  | bevel(vertical, 0.05, segs=2)
+  | move(0, 0, 0.72)
+  | mat("core_bone", color=(0.91, 0.89, 0.85), metallic=0.12, roughness=0.58)
+
+core_page_0_edge = box(3.64, 0.06, 0.05, z0=0.22, at=(0, -1.97, 0))
+  | move(0, 0, 0.72)
+  | mat("core_oxide", color=(0.79, 0.23, 0.12), metallic=0.38, roughness=0.38)
+
+core_page_1 = box(4.00, 4.00, 0.22, z0=0)
+  | bevel(vertical, 0.05, segs=2)
+  | rot(0, 0, 5)
+  | move(0.10, -0.06, 1.42)
+  | mat("core_bone", color=(0.91, 0.89, 0.85), metallic=0.12, roughness=0.58)
+
+core_page_1_edge = box(3.64, 0.06, 0.05, z0=0.22, at=(0, -1.97, 0))
+  | rot(0, 0, 5)
+  | move(0.10, -0.06, 1.42)
+  | mat("core_oxide", color=(0.79, 0.23, 0.12), metallic=0.38, roughness=0.38)
+
+core_page_2 = box(4.00, 4.00, 0.22, z0=0)
+  | bevel(vertical, 0.05, segs=2)
+  | rot(0, 0, -4)
+  | move(-0.08, 0.05, 2.12)
+  | mat("core_bone", color=(0.91, 0.89, 0.85), metallic=0.12, roughness=0.58)
+
+_cells = [box(0.66, 0.66, 0.06 + 0.08 * rand(i, 3), z0=0.22, at=(((i % 4) - 1.5) * 0.84, (1.5 - floor(i / 4)) * 0.84, 0)) for i in [0, 1, 3, 4, 5, 6, 8, 10, 11, 12, 13, 15]]
+core_cells = union(_cells)
+  | rot(0, 0, -4)
+  | move(-0.08, 0.05, 2.12)
+  | mat("core_cell", color=(0.82, 0.79, 0.73), metallic=0.10, roughness=0.60)
+
+_hot = [box(0.68, 0.68, 0.15, z0=0.22, at=(((i % 4) - 1.5) * 0.84, (1.5 - floor(i / 4)) * 0.84, 0)) for i in [2, 7, 9, 14]]
+core_cells_hot = union(_hot)
+  | rot(0, 0, -4)
+  | move(-0.08, 0.05, 2.12)
+  | mat("core_hot", color=(0.82, 0.26, 0.13), metallic=0.34, roughness=0.36, emissive=(0.55, 0.10, 0.04), emissive_strength=0.35)
+
+# ---------- WAL ring around the plinth ----------
+core_ring = torus(3.90, 0.075, segs=96, rings=12)
+  | move(0, 0, 0.60)
+  | mat("core_iron", color=(0.10, 0.095, 0.09), metallic=0.66, roughness=0.38)
+
+_frames = [box(0.28, 0.14, 0.08, at=(3.90 * cos(i * pi / 10), 3.90 * sin(i * pi / 10), 0), rot=(0, 0, i * pi / 10)) for i in range(20)]
+core_ring_frames = union(_frames)
+  | move(0, 0, 0.60)
+  | mat("core_oxide", color=(0.79, 0.23, 0.12), metallic=0.38, roughness=0.38)
+
+core_ring_hot = box(0.46, 0.22, 0.12, at=(3.90, 0, 0))
+  | move(0, 0, 0.60)
+  | mat("core_bone", color=(0.93, 0.91, 0.87), metallic=0.20, roughness=0.40)
+
+# ---------- floating reticle ----------
+core_reticle = union([
+    box(0.92, 0.04, 0.04),
+    box(0.04, 0.92, 0.04),
+    box(0.34, 0.04, 0.055, at=(0, 0.16, 0)),
+    box(0.34, 0.04, 0.055, at=(0, -0.16, 0)),
+    box(0.04, 0.34, 0.055, at=(0.16, 0, 0)),
+    box(0.04, 0.34, 0.055, at=(-0.16, 0, 0))
+  ])
+  | move(0, 0, 3.42)
+  | mat("core_hot", color=(0.82, 0.26, 0.13), metallic=0.34, roughness=0.36, emissive=(0.55, 0.10, 0.04), emissive_strength=0.35)
+
+# ---------- nameplate on the plinth ----------
+core_stamp_fe = text3d("Fe-26", height=0.26, depth=0.04)
+  | move(0, -2.42, 0.545)
+  | mat("core_stamp", color=(0.91, 0.89, 0.85), metallic=0.20, roughness=0.42)
+
+core_stamp_fmt = text3d("FORMAT 3", height=0.085, depth=0.025)
+  | move(0, -2.86, 0.545)
+  | mat("core_brass", color=(0.54, 0.48, 0.36), metallic=0.78, roughness=0.34)

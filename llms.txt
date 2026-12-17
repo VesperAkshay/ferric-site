@@ -1,0 +1,59 @@
+# Ferric (ferric.tech)
+
+> Clean-room SQLite Format 3 relational database engine implemented in 100% safe Rust (`#![forbid(unsafe_code)]`), with zero C FFI and zero third-party crates (`std`-only).
+
+- **Website**: https://ferric.tech/
+- **Repository**: https://github.com/VesperAkshay/sqlite-rs (currently hosted as `sqlite-rs` while the rename to Ferric is in progress)
+- **Current Release**: `v0.7.0` (`0.8.0-dev` on `main`)
+- **MSRV**: Rust 1.89 (Rust 2024 edition)
+- **License**: MIT
+
+## Key Facts
+
+- **Zero third-party crates**: `std`-only workspace; nothing else in `Cargo.lock`.
+- **100% Safe Rust**: workspace-wide `#![forbid(unsafe_code)]` with RAII `Page` / `PageMut` pin guards over an `O(1)` LRU `PageCache`.
+- **Format 3 Compatible**: Reads and writes standard SQLite `.db`, `DELETE` rollback journals, and `-wal` files.
+- **Differential Proof**: 120,000 / 120,000 interleaved SQL and crash steps passed against SQLite 3.54.1 across 12 runs and 480 deterministic seeds (0 state failures), plus 3,204 CLI fault-injection cases.
+
+## Workspace Crates
+
+- `sqlite-cli`: CLI shell and batch SQL runner (`--mode`, `--readonly`, `--stats`, dot commands).
+- `sqlite-core`: SQL lexer/parser, catalog, cost-based DP join planner, `PreparedStatement`, streaming executor, transactions, and public Rust API.
+- `sqlite-pager`: `O(1)` LRU `PageCache`, RAII `Page`/`PageMut` pins, `PatchRanges` statement undo, `max_dirty_pages` (4,096).
+- `sqlite-journal`: Rollback journal and Format 3 `-wal` codec, cumulative checksums, `FileWalStore`, `WalIndex`, hot-journal & WAL recovery.
+- `sqlite-storage`: `DatabaseFile`, `MemoryPageStore`, 5-state lock matrix, `busy_timeout`.
+- `sqlite-types`: Format 3 headers, B-tree page/cell encoding, overflow chains, varints, records, collations (`BINARY`, `NOCASE`, `RTRIM`).
+- `sqlite-sim`: Deterministic SQL workload generator, SQLite 3.54.1 differential oracle, ddmin trace shrinker, fault-injection simulator.
+
+## Quick Start
+
+There is no `crates.io` release yet. Install from source or pin the git tag `v0.7.0`:
+
+```sh
+git clone https://github.com/VesperAkshay/sqlite-rs.git
+cd sqlite-rs
+cargo install --path crates/sqlite-cli --locked
+sqlite-rs app.db
+```
+
+In `Cargo.toml`:
+
+```toml
+[dependencies]
+sqlite-core = { git = "https://github.com/VesperAkshay/sqlite-rs", tag = "v0.7.0" }
+```
+
+## Scope & Caveats
+
+- Not a drop-in `libsqlite3` C API replacement; targets SQLite's on-disk Format 3, rollback-journal, and `-wal` protocols.
+- Supports live multi-process concurrency between Ferric processes; do not mix live Ferric processes with upstream `sqlite3` processes on the same database without quiescing first.
+- Not yet implemented: `WITHOUT ROWID` tables (planned for v0.8.0), `INSTEAD OF` view triggers, `VACUUM INTO`, C API, loadable extensions.
+
+## Documentation
+
+- [Architecture](https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/architecture.md)
+- [Compatibility Matrix](https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/compatibility-matrix.md)
+- [Storage Format](https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/storage-format.md)
+- [CLI Reference](https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/cli-reference.md)
+- [Benchmarks](https://github.com/VesperAkshay/sqlite-rs/blob/main/benchmarks/README.md)
+- [v0.7.0 Baseline](https://github.com/VesperAkshay/sqlite-rs/blob/main/benchmarks/baseline-v0.7.0.md)

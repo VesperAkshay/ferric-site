@@ -1,0 +1,24 @@
+# PARITY SEAL — proof-section gyroscope: two oracle rings around a zero.
+# Exported with: sculta eval --strict --scene --out parity_seal.glb --render parity_seal.png
+
+parity_ring_iron = torus(1.85, 0.10, segs=96, rings=14)
+  | rot(90, 0, 0)
+  | mat("parity_iron", color=(0.10, 0.095, 0.09), metallic=0.66, roughness=0.38)
+
+parity_ring_oxide = torus(1.85, 0.10, segs=96, rings=14)
+  | rot(0, 90, 0)
+  | mat("parity_oxide", color=(0.79, 0.23, 0.12), metallic=0.38, roughness=0.38)
+
+parity_ring_flat = torus(1.42, 0.07, segs=96, rings=12)
+  | mat("parity_brass", color=(0.54, 0.48, 0.36), metallic=0.78, roughness=0.34)
+
+_ticks = [box(0.16, 0.07, 0.07, at=(1.85 * cos(i * pi / 6), 1.85 * sin(i * pi / 6), 0), rot=(0, 0, i * pi / 6)) for i in range(12)]
+parity_ticks = union(_ticks)
+  | rot(90, 0, 0)
+  | mat("parity_brass", color=(0.54, 0.48, 0.36), metallic=0.78, roughness=0.34)
+
+# A gimballed oval "0": a smooth torus squashed on X so the glyph reads
+# unmistakably as zero and its roll about Z stays visible in the seal.
+parity_zero = torus(0.64, 0.235, segs=72, rings=18)
+  | scale(0.80, 1.0, 0.85)
+  | mat("parity_bone", color=(0.91, 0.89, 0.85), metallic=0.18, roughness=0.50)

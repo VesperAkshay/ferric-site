@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en" data-stock="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ferric — SQLite Format 3, forged in safe Rust</title>
+  <meta name="description" content="Ferric v0.7.0 is a clean-room, safe-Rust SQLite Format 3 engine: zero C FFI, zero third-party crates, 120,000 differential steps of parity against SQLite 3.54.1, and benchmarks reported warts and all." />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#E8E4DC" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="index, follow" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uUGmDm2m+kyxsQfY9JekgESPCeDIcWy/nB46TozgxMM='; style-src 'self' https://fonts.googleapis.com 'sha256-x0v9BKssj0rSEjXYY8AyqO2EoGI8U+CW7v2Whx1v9f8='; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <link rel="canonical" href="https://ferric.tech/" />
+  <meta property="og:title" content="Ferric — SQLite Format 3, forged in safe Rust" />
+  <meta property="og:description" content="A clean-room SQLite Format 3 engine in safe Rust. Zero C FFI, zero third-party crates, 120,000 differential steps of parity against SQLite 3.54.1." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ferric.tech/" />
+  <meta property="og:site_name" content="Ferric" />
+  <meta property="og:image" content="https://ferric.tech/assets/img/og-card.jpg" />
+  <meta property="og:image:width" content="1344" />
+  <meta property="og:image:height" content="756" />
+  <meta property="og:image:alt" content="ferric.tech — SQLite Format 3, forged in safe Rust. Isometric bone-paper page stack on a cast-iron hex plinth with vermilion oxide ring." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ferric — SQLite Format 3, forged in safe Rust" />
+  <meta name="twitter:description" content="A clean-room SQLite Format 3 engine in safe Rust. Zero C FFI, zero third-party crates, 120,000 differential steps of parity against SQLite 3.54.1." />
+  <meta name="twitter:image" content="https://ferric.tech/assets/img/og-card.jpg" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <link rel="apple-touch-icon" href="assets/img/ferric-icon.jpg" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareSourceCode",
+      "name": "Ferric",
+      "alternateName": "sqlite-rs",
+      "description": "Clean-room SQLite Format 3 relational database engine implemented in 100% safe Rust (#![forbid(unsafe_code)]), zero C FFI, and zero third-party crates.",
+      "url": "https://ferric.tech/",
+      "codeRepository": "https://github.com/VesperAkshay/sqlite-rs",
+      "programmingLanguage": "Rust",
+      "runtimePlatform": "Rust 2024 Edition (MSRV 1.89)",
+      "softwareVersion": "0.7.0",
+      "license": "https://opensource.org/licenses/MIT",
+      "author": {
+        "@type": "Person",
+        "name": "VesperAkshay",
+        "url": "https://github.com/VesperAkshay"
+      }
+    }
+  </script>
+
+  <!-- Restore the saved stock before first paint -->
+  <script>
+    try {
+      var s = localStorage.getItem('ferric-stock') || localStorage.getItem('sqlite-rs-stock');
+      if (s === 'iron' || s === 'paper') {
+        document.documentElement.setAttribute('data-stock', s);
+        var c = document.querySelector('meta[name="color-scheme"]');
+        if (c) c.setAttribute('content', s === 'iron' ? 'dark' : 'light');
+      }
+      if (s === 'iron') {
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', '#161514');
+      }
+    } catch (e) {}
+  </script>
+
+  <!-- Editorial & technical typefaces: Syne, Instrument Serif, IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="assets/css/site.css" />
+  <noscript>
+    <style>
+      .core-fallback, .seal-fallback, .btree-fallback, .drum-fallback { display: block !important; }
+      #core-canvas, #seal-canvas, #btree-canvas, #drum-canvas, .core-controls { display: none !important; }
+      .core-frame::before, .core-frame::after { display: none !important; }
+    </style>
+  </noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Archival paper grain overlay -->
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       FIXED LEFT BINDING SPINE (52PX DESKTOP / TOP BAR MOBILE)
+       ======================================================================== -->
+  <aside class="binding-spine" aria-label="Document binding spine">
+    <a href="#top" class="spine-stamp" title="Ferric — back to top" aria-label="Ferric, back to top">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="31" height="31" stroke="var(--hairline-strong)" stroke-width="1.25" />
+        <line x1="1.5" y1="24" x2="32.5" y2="24" stroke="var(--hairline-strong)" stroke-width="1" />
+        <text x="5" y="18" font-family="'Syne', sans-serif" font-size="12.5" font-weight="800" fill="var(--ink)">Fe</text>
+        <text x="5" y="30" font-family="'IBM Plex Mono', monospace" font-size="6" font-weight="600" fill="var(--oxide)">v0.7.0</text>
+      </svg>
+    </a>
+
+    <div class="spine-middle" aria-hidden="true">
+      <div class="vernier-track"></div>
+      <div id="vernier-needle" class="vernier-needle"></div>
+      <div class="spine-caption">FERRIC // SPECIMEN F3 — FORGED IN SAFE RUST</div>
+    </div>
+
+    <button id="stock-toggle" type="button" class="stock-switch" aria-label="Foundry stock: mill paper. Switch to cast iron." aria-pressed="false">
+      <span>PPR</span>
+      <span class="stock-switch-slot" aria-hidden="true"><span class="stock-switch-nub"></span></span>
+      <span>IRN</span>
+    </button>
+  </aside>
+
+  <!-- ========================================================================
+       MAIN DOCUMENT
+       ======================================================================== -->
+  <main class="document-wrap" id="main">
+
+    <!-- ======================================================================
+         PLATE 00 — HERO + FORGE CORE
+         ====================================================================== -->
+    <section class="plate hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-runway" id="hero-runway">
+       <div class="hero-pin" id="hero-pin">
+        <header class="masthead swiss-grid">
+          <div class="masthead-cell span-3">
+            <strong>00 / OVERTURE — FERRIC</strong>
+            <span class="oxide" aria-hidden="true">●</span>
+          </div>
+          <div class="masthead-cell span-2">
+            <span>SHIPPED: v0.7.0</span>
+          </div>
+          <div class="masthead-cell span-2">
+            <span>ON THE ANVIL: v0.8.0</span>
+          </div>
+          <nav class="masthead-cell span-4 masthead-nav" aria-label="Section navigation">
+            <a href="#specification" data-spy>[CLAIM]</a>
+            <a href="#architecture" data-spy>[ENGINE]</a>
+            <a href="#capabilities" data-spy>[LEDGER]</a>
+            <a href="#proof" data-spy>[PROOF]</a>
+            <a href="#benchmarks" data-spy>[BENCH]</a>
+            <a href="#quickstart" data-spy>[START]</a>
+            <a href="#docs" data-spy>[DOCS]</a>
+          </nav>
+          <div class="masthead-cell span-1 masthead-gh">
+            <a href="https://github.com/VesperAkshay/sqlite-rs" target="_blank" rel="noopener noreferrer" aria-label="Ferric on GitHub">GH ↗</a>
+          </div>
+        </header>
+
+        <div class="hero-body">
+          <div class="hero-copy">
+            <p class="meta hero-eyebrow"><span class="oxide">OVERTURE</span> // CLEAN-ROOM RELATIONAL ENGINE</p>
+            <h1 class="hero-title" id="hero-title">
+              <span class="hero-word-1 f-grotesk">ferric</span><span class="hero-word-rs f-serif">.tech</span>
+            </h1>
+            <p class="hero-tagline f-serif">Format 3, forged in <em>safe Rust</em>.</p>
+            <p class="hero-lede">
+              A clean-room engine that reads and writes standard SQLite <code>.db</code>, journal, and <code>-wal</code> files: zero C FFI, zero third-party crates, <code>#![forbid(unsafe_code)]</code>. <strong>v0.7.0 is shipped.</strong>
+            </p>
+            <div class="hero-actions">
+              <a class="mech-btn mech-btn--primary" href="#quickstart">QUICK START <span aria-hidden="true">↓</span></a>
+              <a class="mech-btn" href="https://github.com/VesperAkshay/sqlite-rs" target="_blank" rel="noopener noreferrer">GITHUB <span aria-hidden="true">↗</span></a>
+              <a class="mech-btn mech-btn--ghost" href="#proof">SEE THE PROOF <span aria-hidden="true">↓</span></a>
+            </div>
+            <button type="button" class="hero-clone" data-copy="git clone https://github.com/VesperAkshay/sqlite-rs.git" aria-label="Copy git clone command">
+              <span class="meta hero-clone-tag">$ GIT CLONE</span>
+              <code>https://github.com/VesperAkshay/sqlite-rs.git</code>
+              <span class="copy-tag"><span data-copy-label>COPY</span></span>
+            </button>
+          </div>
+
+          <div class="hero-figure">
+            <div class="core-frame">
+              <span class="fig-tag meta">FIG 00.A — FORGE CORE</span>
+              <canvas id="core-canvas" aria-label="Interactive 3D sculpture: a cast-iron hexagonal plinth carrying three stacked 4KB page plates, an orbiting WAL ring with brass commit bead, a floating oxide reticle, and an Fe-26 nameplate. Drag to orbit."></canvas>
+              <img class="core-fallback" src="assets/previews/forge_core.png" width="900" height="900" decoding="async" alt="Forge Core sculpture: three stacked page plates on a cast-iron hex plinth, ringed by a WAL ring." />
+              <div class="core-legend" aria-hidden="true">
+                <span><i class="swatch swatch--bone"></i>4KB PAGE STACK</span>
+                <span><i class="swatch swatch--oxide"></i>WAL RING</span>
+                <span><i class="swatch swatch--brass"></i>Fe-26 PLINTH</span>
+              </div>
+            </div>
+            <div class="core-controls">
+              <button type="button" id="core-spin" class="core-btn is-active" aria-pressed="true">AUTO-ROTATE</button>
+              <button type="button" id="core-reset" class="core-btn">RESET VIEW</button>
+              <span class="meta core-hint">DRAG TO ORBIT · DOUBLE-CLICK TO RESET</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-story" id="hero-story" aria-label="Overture storyline">
+          <div class="hero-story-head">
+            <span class="meta oxide"><span class="story-hint-pinned">SCROLL TO FORGE // THE OVERTURE</span><span class="story-hint-static">THE OVERTURE // FOUR BEATS</span></span>
+            <span class="meta" id="hero-story-count">01 / 04</span>
+          </div>
+          <ol class="hero-beats" id="hero-beats">
+            <li class="hero-beat is-active">
+              <span class="hero-beat-num meta">I</span>
+              <div>
+                <strong>A file, not a black box.</strong>
+                <span>Format 3 pages, cells, and varints: implemented, not wrapped.</span>
+              </div>
+            </li>
+            <li class="hero-beat">
+              <span class="hero-beat-num meta">II</span>
+              <div>
+                <strong>Every page pinned.</strong>
+                <span>RAII guards over an O(1) page cache. No unsafe escape hatch.</span>
+              </div>
+            </li>
+            <li class="hero-beat">
+              <span class="hero-beat-num meta">III</span>
+              <div>
+                <strong>Every write journaled.</strong>
+                <span>Rollback journal and WAL, checksummed end to end.</span>
+              </div>
+            </li>
+            <li class="hero-beat">
+              <span class="hero-beat-num meta">IV</span>
+              <div>
+                <strong>Every step checked.</strong>
+                <span>120,000 differential steps against SQLite 3.54.1. Zero divergence.</span>
+              </div>
+            </li>
+          </ol>
+          <div class="hero-progress" aria-hidden="true"><span id="hero-progress-fill"></span></div>
+        </div>
+       </div>
+      </div>
+
+      <div class="spec-band" aria-label="Key facts about Ferric">
+        <div class="spec-cell">
+          <div class="spec-num f-grotesk">0</div>
+          <div class="meta spec-label">THIRD-PARTY CRATES</div>
+          <p class="spec-note">std-only workspace; nothing else in <code>Cargo.lock</code></p>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-num f-grotesk">100<span class="spec-unit">%</span></div>
+          <div class="meta spec-label">SAFE RUST</div>
+          <p class="spec-note">workspace-wide <code>#![forbid(unsafe_code)]</code></p>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-num f-grotesk">120,000</div>
+          <div class="meta spec-label">DIFFERENTIAL STEPS PASSED</div>
+          <p class="spec-note">480 seeds · 0 failures vs. SQLite 3.54.1</p>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-num f-grotesk">1.89</div>
+          <div class="meta spec-label">MSRV · RUST 2024 EDITION</div>
+          <p class="spec-note">no C toolchain, no <code>libsqlite3</code>, MIT licensed</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PLATE 01 — SPECIFICATION / WHAT IT IS
+         ====================================================================== -->
+    <section class="plate plate-spec" id="specification" aria-labelledby="spec-title">
+      <header class="plate-head">
+        <div class="plate-kicker meta"><span class="oxide">ACT I / THE CLAIM</span><span>01 / SPECIFICATION — WHAT FERRIC IS, AND ISN’T</span></div>
+        <h2 class="plate-title f-grotesk" id="spec-title">A database engine, <span class="f-serif italic">not a wrapper.</span></h2>
+      </header>
+
+      <div class="spec-grid">
+        <div class="spec-lead">
+          <p class="manifesto-lead">
+            <strong class="f-grotesk">Ferric</strong> is a clean-room relational engine that reads and writes standard SQLite Format 3 files. <span class="f-serif italic oxide">No C FFI, no libsqlite3 behind a curtain,</span> no third-party crates.
+          </p>
+          <p class="spec-body">
+            The whole stack is Rust: page and record codec, B-tree pager, rollback journal, WAL, SQL parser, cost-based planner, streaming executor, and the CLI (currently <code>sqlite-rs</code> during the rename to Ferric). Cross-compile anywhere Rust targets without a C toolchain, audit every line under <code>#![forbid(unsafe_code)]</code>, and inspect standard <code>.db</code> files with any SQLite tool. <code>v0.7.0</code> is the current release; <code>main</code> is already <code>0.8.0-dev</code>. If you need a drop-in C library replacement today, read <a class="inline-link" href="#scope">Scope &amp; compatibility</a> first.
+          </p>
+        </div>
+
+        <div class="pillars">
+          <article class="pillar">
+            <span class="pillar-num meta">01</span>
+            <div>
+              <h3 class="pillar-title f-grotesk">Safe by construction</h3>
+              <p>Unsafe code is forbidden at the workspace root, not audited file by file. Pages are reached through RAII pin guards; there is no raw-pointer escape hatch and no C build step to trust.</p>
+            </div>
+          </article>
+          <article class="pillar">
+            <span class="pillar-num meta">02</span>
+            <div>
+              <h3 class="pillar-title f-grotesk">Fluent in Format 3</h3>
+              <p>100-byte database headers, 4,096-byte pages, interior and leaf B-tree cells, varints, overflow chains, and little-/big-endian WAL checksums. The file format is implemented, not approximated.</p>
+            </div>
+          </article>
+          <article class="pillar">
+            <span class="pillar-num meta">03</span>
+            <div>
+              <h3 class="pillar-title f-grotesk">Checked against the oracle</h3>
+              <p><code>sqlite-sim</code> runs deterministic SQL workloads against both engines in lockstep. 120,000 steps across 480 seeds finished with zero state divergence from SQLite 3.54.1, backed by fault injection and a ddmin trace shrinker.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PLATE 02 — ARCHITECTURE
+         ====================================================================== -->
+    <section class="plate plate-arch band-alt" id="architecture" aria-labelledby="arch-title">
+      <header class="plate-head">
+        <div class="plate-kicker meta"><span class="oxide">ACT II / THE ENGINE</span><span>02 / ARCHITECTURE — SEVEN CRATES · ONE IRON SPINE</span></div>
+        <h2 class="plate-title f-grotesk" id="arch-title">A read walks <span class="f-serif italic">down the tree.</span></h2>
+        <p class="plate-intro">Every statement follows the same spine: parse, plan, pin, seek, stream. The rig below traces one B-tree seek; the tabs on the right trace the full lifecycle, and the seven crates are folded into the rack beneath.</p>
+      </header>
+
+      <div class="arch-grid">
+        <div class="arch-visual">
+          <figure class="btree-frame">
+            <canvas id="btree-canvas" aria-label="Animated 3D B-tree seek: a brass bead walks from the root page through a branch page to a leaf page while the active page glows oxide. The camera drifts slowly."></canvas>
+            <img class="btree-fallback" src="assets/previews/btree_rig.png" width="900" height="900" loading="lazy" decoding="async" alt="B-tree rig: one root page, three branch pages, and six leaf pages joined by brass guides on a cast-iron bed." />
+            <figcaption class="meta">FIG 02.A — B-TREE PAGE HIERARCHY</figcaption>
+          </figure>
+          <div class="engine-story-copy" aria-label="Anatomy of a seek">
+            <article class="story-beat">
+              <span class="meta oxide">01 / PARSE</span>
+              <strong class="story-beat-title">Statement in, plan out.</strong>
+              <p>Zero-copy tokenizer, Pratt parser, and a cost-based DP join order.</p>
+            </article>
+            <article class="story-beat">
+              <span class="meta oxide">02 / PIN</span>
+              <strong class="story-beat-title">Pages under guard.</strong>
+              <p>RAII <code>Page</code> / <code>PageMut</code> pins over an <code>O(1)</code> LRU page cache.</p>
+            </article>
+            <article class="story-beat">
+              <span class="meta oxide">03 / SEEK</span>
+              <strong class="story-beat-title">Root to leaf.</strong>
+              <p>Interior cells route the cursor; leaf cells stream rows back out.</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="flow-explorer">
+          <div class="flow-head">
+            <span class="meta oxide">TRACE THE LIFECYCLE</span>
+            <div id="flow-tabs" class="flow-tabs" role="tablist" aria-label="Engine lifecycle traces">
+              <button type="button" class="bracket-tab is-active" role="tab" data-flow="read" aria-selected="true" aria-controls="flow-panel">[READ]</button>
+              <button type="button" class="bracket-tab" role="tab" data-flow="write" aria-selected="false" aria-controls="flow-panel" tabindex="-1">[WRITE]</button>
+              <button type="button" class="bracket-tab" role="tab" data-flow="checkpoint" aria-selected="false" aria-controls="flow-panel" tabindex="-1">[CHECKPOINT]</button>
+              <button type="button" class="bracket-tab" role="tab" data-flow="recovery" aria-selected="false" aria-controls="flow-panel" tabindex="-1">[RECOVERY]</button>
+            </div>
+          </div>
+          <div class="flow-panel" id="flow-panel" role="tabpanel" aria-label="Selected lifecycle trace">
+            <h3 class="flow-title f-grotesk" id="flow-title">Prepared SELECT, streamed out</h3>
+            <ol class="flow-steps" id="flow-steps"></ol>
+            <p class="flow-note" id="flow-note"></p>
+          </div>
+        </div>
+      </div>
+
+      <details class="stack-drawer" open>
+        <summary>
+          <span class="meta">THE SEVEN-CRATE STACK</span>
+          <span class="meta stack-drawer-hint">OPEN THE RACK</span>
+          <span class="drawer-plus" aria-hidden="true"></span>
+        </summary>
+        <div class="crate-rack" aria-label="Workspace crate layers">
+          <div class="rack-row">
+            <article class="crate">
+              <div class="crate-top"><code class="crate-name">sqlite-cli</code><span class="crate-tag">BINARY</span></div>
+              <p class="crate-role">Thin <code>sqlite-rs</code> shell and batch SQL runner: REPL, <code>--mode</code>, <code>--nullvalue</code>, <code>--blob-mode</code>, <code>--readonly</code>, <code>--stats</code>, dot commands.</p>
+            </article>
+          </div>
+          <div class="crate-link meta" aria-hidden="true">↓ builds on</div>
+          <div class="rack-row">
+            <article class="crate crate--core">
+              <div class="crate-top"><code class="crate-name">sqlite-core</code><span class="crate-tag">ENGINE</span></div>
+              <p class="crate-role">SQL lexer / parser, catalog and <code>sqlite_stat1</code> loader, logical and cost-based DP planner, <code>PreparedStatement</code>, streaming executor, transactions, and the sealed public Rust API.</p>
+            </article>
+          </div>
+          <div class="crate-link meta" aria-hidden="true">↓ builds on</div>
+          <div class="rack-row rack-row--trio">
+            <article class="crate">
+              <div class="crate-top"><code class="crate-name">sqlite-pager</code></div>
+              <p class="crate-role"><code>O(1)</code> LRU <code>PageCache</code>, RAII <code>Page</code> / <code>PageMut</code> pin guards, <code>max_dirty_pages</code> (4,096), <code>PatchRanges</code> statement undo, atomic <code>execute_mutations</code>.</p>
+            </article>
+            <article class="crate">
+              <div class="crate-top"><code class="crate-name">sqlite-journal</code></div>
+              <p class="crate-role">Rollback journal and Format 3 <code>-wal</code> codec, LE/BE cumulative checksums, <code>FileWalStore</code>, <code>WalIndex</code>, hot-journal and WAL recovery.</p>
+            </article>
+            <article class="crate">
+              <div class="crate-top"><code class="crate-name">sqlite-storage</code></div>
+              <p class="crate-role"><code>DatabaseFile</code>, <code>MemoryPageStore</code>, contiguous page writes, <code>truncate_pages</code>, 5-state lock matrix (<code>Unlocked</code> → <code>Exclusive</code>), <code>busy_timeout</code>.</p>
+            </article>
+          </div>
+          <div class="crate-link meta" aria-hidden="true">↓ all built on</div>
+          <div class="rack-row">
+            <article class="crate">
+              <div class="crate-top"><code class="crate-name">sqlite-types</code><span class="crate-tag">FOUNDATION</span></div>
+              <p class="crate-role">Format 3 headers, B-tree page and cell encoding and validation, overflow chains, varints, records, collations (<code>BINARY</code>, <code>NOCASE</code>, <code>RTRIM</code>), errors.</p>
+            </article>
+          </div>
+          <div class="rack-row rack-row--sim">
+            <article class="crate crate--sim">
+              <div class="crate-top"><code class="crate-name">sqlite-sim</code><span class="crate-tag crate-tag--patina">VERIFICATION OVERLAY</span></div>
+              <p class="crate-role">Deterministic SQL workload generator, SQLite 3.54.1 differential oracle, ddmin trace shrinker, crash and <code>TransientIo</code> fault-injection simulator. Not linked into the CLI binary; it checks every layer above.</p>
+            </article>
+          </div>
+        </div>
+      </details>
+
+      <div class="engine-facts" aria-label="Engine constants">
+        <div class="engine-fact"><strong>4,096 B</strong><span class="meta">DEFAULT PAGE SIZE · FORMAT 3</span></div>
+        <div class="engine-fact"><strong>4,096</strong><span class="meta">MAX DIRTY PAGES PER TRANSACTION</span></div>
+        <div class="engine-fact"><strong>O(1)</strong><span class="meta">LRU PAGE-CACHE EVICTION</span></div>
+        <div class="engine-fact"><strong>1.89</strong><span class="meta">MSRV · RUST 2024 · STD ONLY</span></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         INTERLUDE — THE PROMISE (WAL DRUM)
+         ====================================================================== -->
+    <section class="plate plate-durability" id="durability" aria-labelledby="durability-title">
+      <header class="plate-head">
+        <div class="plate-kicker meta"><span class="oxide">INTERLUDE / THE PROMISE</span><span>JOURNAL, WAL &amp; RECOVERY</span></div>
+        <h2 class="plate-title f-grotesk" id="durability-title">Journal first. <span class="f-serif italic">Answer later.</span></h2>
+        <p class="plate-intro">A write is not real until it is recoverable. The drum below is the WAL: frames turn past the read head, and a checkpoint commits the hot page back into the database.</p>
+      </header>
+
+      <div class="durability-grid">
+        <figure class="drum-frame">
+          <canvas id="drum-canvas" aria-label="Animated 3D WAL drum: a cast-iron cylinder ringed with alternating oxide and bone journal frames, a brass read head, a checkpoint hoop, and a hot commit bead circling overhead."></canvas>
+          <img class="drum-fallback" src="assets/previews/wal_drum.png" width="900" height="900" loading="lazy" decoding="async" alt="WAL drum: a cast-iron cylinder ringed with journal frames on a plinth, under a brass read head." />
+          <figcaption class="meta">FIG 02.B — WRITE-AHEAD LOG CYCLE</figcaption>
+        </figure>
+
+        <div class="durability-copy">
+          <p class="durability-lead f-serif">The journal is the promise: <em>if the process dies, the next one can still finish the write.</em></p>
+          <ol class="promise-steps">
+            <li class="promise-step">
+              <span class="meta oxide">01 / JOURNAL</span>
+              <strong class="f-grotesk">Write the undo first.</strong>
+              <p>Rollback-journal frames preserve the pre-image; WAL frames append the post-image with cumulative checksums.</p>
+            </li>
+            <li class="promise-step">
+              <span class="meta oxide">02 / CHECKPOINT</span>
+              <strong class="f-grotesk">Move the hot page home.</strong>
+              <p>The checkpoint copies WAL frames back into the database and advances the WAL index while readers keep their snapshot.</p>
+            </li>
+            <li class="promise-step">
+              <span class="meta oxide">03 / RECOVER</span>
+              <strong class="f-grotesk">Replay, or roll back.</strong>
+              <p>Hot-journal and WAL recovery are exercised by 3,204 CLI fault cases and the <code>fault_exhaustive</code> suite.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PLATE 03 — CAPABILITY LEDGER
+         ====================================================================== -->
+    <section class="plate plate-ledger" id="capabilities" aria-labelledby="ledger-title">
+      <header class="plate-head plate-head--split">
+        <div>
+          <div class="plate-kicker meta"><span class="oxide">ACT III / THE LEDGER</span><span>03 / CAPABILITY LEDGER — WHAT SHIPS IN v0.7.0</span></div>
+          <h2 class="plate-title f-grotesk" id="ledger-title">Everything in the engine, <span class="f-serif italic">nothing hidden.</span></h2>
+        </div>
+        <div class="ledger-controls">
+          <div id="ledger-tabs" class="ledger-tabs" role="group" aria-label="Filter capabilities">
+            <button type="button" class="bracket-tab is-active" data-filter="all" aria-pressed="true">[ALL]</button>
+            <button type="button" class="bracket-tab" data-filter="storage" aria-pressed="false">[STORAGE]</button>
+            <button type="button" class="bracket-tab" data-filter="sql" aria-pressed="false">[SQL]</button>
+            <button type="button" class="bracket-tab" data-filter="durability" aria-pressed="false">[DURABILITY]</button>
+            <button type="button" class="bracket-tab" data-filter="safety" aria-pressed="false">[SAFETY]</button>
+          </div>
+          <div id="ledger-count" class="meta ledger-count ml-auto">09 / 09 ENTRIES</div>
+        </div>
+      </header>
+      <p class="plate-intro">Open any row for the specifics. Statuses are blunt on purpose: “known gap” means exactly that.</p>
+      <div id="ledger-list" class="ledger-list" aria-live="polite"></div>
+      <noscript><p class="noscript-note">Enable JavaScript to browse the filterable capability ledger. Full feature details are also in the <a class="inline-link" href="https://github.com/VesperAkshay/sqlite-rs#readme">README</a>.</p></noscript>
+    </section>
+
+    <!-- ======================================================================
+         PLATE 04 — DIFFERENTIAL PROOF (CAST-IRON SLAB)
+         ====================================================================== -->
+    <section class="plate-proof" id="proof" aria-labelledby="proof-title">
+      <div class="proof-rotated-label" aria-hidden="true">PLATE 04 // DUAL-ORACLE VERIFICATION</div>
+      <div class="proof-grid">
+        <div class="proof-left">
+          <div>
+            <div class="meta proof-kicker"><span class="slab-oxide">ACT IV / THE PROOF</span> <span>04 / DIFFERENTIAL PROOF — LOCKSTEP AGAINST SQLITE 3.54.1</span></div>
+            <h2 class="proof-title f-grotesk" id="proof-title">Zero divergence, <span class="f-serif italic slab-oxide">on the record.</span></h2>
+            <div class="delta-stat f-grotesk">Δ = 0</div>
+            <p class="proof-lede">
+              Across <strong>120,000</strong> interleaved SQL and crash steps, <code>Ferric</code> and SQLite <strong>3.54.1</strong> finished every step in the same state. 480 deterministic seeds. 12 runs. No exceptions.
+            </p>
+          </div>
+
+          <figure class="seal-frame">
+            <canvas id="seal-canvas" aria-label="3D parity seal: three gimballed rings — iron, oxide, brass — rotating around a bone-white zero."></canvas>
+            <svg class="seal-fallback" viewBox="0 0 220 220" role="img" aria-label="Parity seal: three interlocking rings around a zero">
+              <ellipse cx="110" cy="110" rx="86" ry="40" fill="none" stroke="#35312c" stroke-width="7" transform="rotate(32 110 110)" />
+              <ellipse cx="110" cy="110" rx="86" ry="40" fill="none" stroke="#E0562D" stroke-width="7" transform="rotate(-38 110 110)" />
+              <ellipse cx="110" cy="110" rx="64" ry="64" fill="none" stroke="#a48d65" stroke-width="4" />
+              <text x="110" y="142" text-anchor="middle" font-family="'Syne', sans-serif" font-weight="800" font-size="86" fill="#f1ece2">0</text>
+            </svg>
+            <figcaption class="meta">FIG 04.A — ZERO-DRIFT PARITY SEAL</figcaption>
+          </figure>
+        </div>
+
+        <div class="proof-right">
+          <dl class="proof-table">
+            <div class="proof-row">
+              <dt class="meta">ORACLE</dt>
+              <dd>SQLite 3.54.1 · C API, executed in lockstep</dd>
+            </div>
+            <div class="proof-row">
+              <dt class="meta">DIFFERENTIAL STEPS</dt>
+              <dd><strong>120,000 / 120,000</strong> passed</dd>
+            </div>
+            <div class="proof-row">
+              <dt class="meta">RUNS / SEEDS</dt>
+              <dd><strong>12 / 12</strong> runs · <strong>480 / 480</strong> seeds</dd>
+            </div>
+            <div class="proof-row">
+              <dt class="meta">WORKLOAD MIX</dt>
+              <dd>50,000 DELETE disk · 50,000 WAL disk · 20,000 DELETE in-memory</dd>
+            </div>
+            <div class="proof-row">
+              <dt class="meta">STATE FAILURES</dt>
+              <dd><strong class="slab-patina">0</strong></dd>
+            </div>
+            <div class="proof-row">
+              <dt class="meta">CLI FAULT INJECTION</dt>
+              <dd><strong>3,204</strong> boundary cases in DELETE + WAL (<code>--fault-sweep --fault-sweep-io</code>)</dd>
+            </div>
+            <div class="proof-row">
+              <dt class="meta">HARNESS SUITES</dt>
+              <dd><strong>16 / 16</strong> <code>sim_ci</code> · <strong>6 / 6</strong> <code>fault_exhaustive</code> · <code>live_unusable = 0</code></dd>
+            </div>
+            <div class="proof-row">
+              <dt class="meta">STATIC GATES</dt>
+              <dd><code>cargo fmt --check</code> · <code>clippy -D warnings</code> · <code>cargo test --locked --workspace</code></dd>
+            </div>
+          </dl>
+
+          <div class="proof-stamps" aria-label="Verification stamps">
+            <span class="slab-stamp">ZERO UNSAFE</span>
+            <span class="slab-stamp">ZERO DEPS</span>
+            <span class="slab-stamp slab-stamp--oxide">ZERO DIVERGENCE</span>
+          </div>
+
+          <p class="proof-foot meta">
+            THE HARNESS LIVES IN <code>crates/sqlite-sim</code>. THE FULL LOG IS <a href="https://github.com/VesperAkshay/sqlite-rs/blob/main/benchmarks/baseline-v0.7.0.md" target="_blank" rel="noopener noreferrer">BENCHMARKS/BASELINE-V0.7.0.MD ↗</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PLATE 05 — BENCHMARKS
+         ====================================================================== -->
+    <section class="plate plate-bench" id="benchmarks" aria-labelledby="bench-title">
+      <header class="plate-head">
+        <div class="plate-kicker meta"><span class="oxide">ACT V / THE RECKONING</span><span>05 / BENCHMARK SCORECARD — v0.7.0 vs. SQLITE 3.54.1 C API</span></div>
+        <h2 class="plate-title f-grotesk" id="bench-title">Measured against C — <span class="f-serif italic">wins and losses included.</span></h2>
+        <p class="plate-intro">The engine is young. Some workloads already beat the C reference; others cost noticeably more. Same SQL, same schemas, same transaction boundaries, same 4,096-byte pages. Read the losses before the wins.</p>
+      </header>
+
+      <div class="bench-shell">
+        <div class="bench-top">
+          <div id="bench-tabs" class="mode-tabs" role="tablist" aria-label="Benchmark suite">
+            <button type="button" class="suite-tab is-active" role="tab" data-suite="delete-full" aria-selected="true" aria-controls="bench-panel">
+              <strong>DELETE + FULL</strong><span>15 workloads</span>
+            </button>
+            <button type="button" class="suite-tab" role="tab" data-suite="wal-normal" aria-selected="false" aria-controls="bench-panel" tabindex="-1">
+              <strong>WAL + NORMAL</strong><span>16 workloads</span>
+            </button>
+            <button type="button" class="suite-tab" role="tab" data-suite="wal-full" aria-selected="false" aria-controls="bench-panel" tabindex="-1">
+              <strong>WAL + FULL</strong><span>16 workloads</span>
+            </button>
+          </div>
+          <div class="bench-legend meta" aria-hidden="true">
+            <span><i class="swatch swatch--oxide"></i>Ferric v0.7.0</span>
+            <span><i class="swatch swatch--ink"></i>SQLite 3.54.1 C</span>
+            <span>LOWER IS BETTER</span>
+          </div>
+        </div>
+
+        <p class="bench-blurb" id="bench-blurb"></p>
+        <div class="bench-summary" id="bench-summary" aria-live="polite"></div>
+        <div class="bench-list" id="bench-panel" role="tabpanel" aria-label="Benchmark results"></div>
+        <noscript><p class="noscript-note">Enable JavaScript to explore the interactive scorecard, or read the full tables in the <a class="inline-link" href="https://github.com/VesperAkshay/sqlite-rs/blob/main/benchmarks/baseline-v0.7.0.md">v0.7.0 benchmark baseline</a>.</p></noscript>
+
+        <details class="bench-method">
+          <summary><span class="meta">METHOD, COMMANDS &amp; QUERY-ENGINE MICROBENCHMARKS</span><span class="method-plus" aria-hidden="true"></span></summary>
+          <div class="method-body">
+            <div class="method-grid">
+              <ul class="method-list">
+                <li><strong>Machine &amp; build:</strong> Windows NT x86_64; Rust <code>--release</code> (<code>lto = "thin"</code>, <code>codegen-units = 1</code>, <code>panic = "abort"</code>); C reference built with <code>gcc -O2</code>.</li>
+                <li><strong>Reference:</strong> SQLite 3.54.1 C API, identical SQL, schemas, transaction boundaries, prepared-statement reuse, and 4,096-byte pages.</li>
+                <li><strong>Sampling:</strong> warm-up × 3, measured × 11 per workload. Numbers shown are medians.</li>
+                <li><strong>Ratio:</strong> <code>Ferric median ÷ SQLite C median</code>. Below 1.00× means Ferric is faster; above 1.00× means SQLite C is faster.</li>
+                <li><strong>Bars</strong> are scaled per workload so the two engines can be compared directly within a row. Read the millisecond values for absolute cost.</li>
+              </ul>
+              <div class="method-side">
+                <p class="meta">REPRODUCE FROM THE REPO</p>
+                <div class="code-card code-card--compact">
+                  <div class="code-head"><span class="meta">TERMINAL</span><button type="button" class="copy-btn" data-copy-target="#code-bench" aria-label="Copy benchmark commands"><span data-copy-label>COPY</span></button></div>
+                  <pre><code id="code-bench">cargo run --locked --release -p sqlite-core --example scorecard_v040 -- --journal-mode delete --synchronous full
+cargo run --locked --release -p sqlite-core --example scorecard_v040 -- --journal-mode wal --synchronous normal
+cargo run --locked --release -p sqlite-core --example scorecard_v040 -- --journal-mode wal --synchronous full</code></pre>
+                </div>
+                <p class="method-note"><strong>Query-engine microbenchmarks (Ferric only, no C comparison):</strong> <code>2_covering_index_scan</code> 0.051 ms (down from 0.084), <code>3b_order_by_index_desc</code> 0.063 ms (down from 0.106), <code>5_hash_join_2000x2000_inner</code> 1.420 ms, <code>6b_left_join_hash_2000</code> 1.311 ms. Every scorecard run finishes with <code>PRAGMA integrity_check</code> returning <code>ok</code>.</p>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PLATE 06 — QUICK START
+         ====================================================================== -->
+    <section class="plate plate-start band-alt" id="quickstart" aria-labelledby="start-title">
+      <header class="plate-head">
+        <div class="plate-kicker meta"><span class="oxide">ACT VI / THE HANDS</span><span>06 / QUICK START — CLI &amp; RUST API</span></div>
+        <h2 class="plate-title f-grotesk" id="start-title">From clone to first query <span class="f-serif italic">in one sitting.</span></h2>
+        <p class="plate-intro">There is no crates.io release yet, so <code>cargo add</code> will not work today. The repository is currently hosted at <code>VesperAkshay/sqlite-rs</code> while the crate and CLI rename to Ferric is in progress; clone it or pin tag <code>v0.7.0</code> below.</p>
+      </header>
+
+      <div class="start-grid">
+        <div class="start-code">
+          <div class="tablist start-tabs" id="start-tabs" role="tablist" aria-label="Quick start path">
+            <button type="button" class="bracket-tab is-active" role="tab" id="tab-cli" aria-selected="true" aria-controls="panel-cli">[CLI]</button>
+            <button type="button" class="bracket-tab" role="tab" id="tab-rust" aria-selected="false" aria-controls="panel-rust" tabindex="-1">[RUST API]</button>
+          </div>
+
+          <div class="code-panel" id="panel-cli" role="tabpanel" aria-labelledby="tab-cli">
+            <div class="code-card">
+              <div class="code-head">
+                <span class="meta">01 · BUILD &amp; INSTALL FROM SOURCE</span>
+                <button type="button" class="copy-btn" data-copy-target="#code-cli-1" aria-label="Copy build and install commands"><span data-copy-label>COPY</span></button>
+              </div>
+<pre><code id="code-cli-1">git clone https://github.com/VesperAkshay/sqlite-rs.git
+cd sqlite-rs
+cargo install --path crates/sqlite-cli --locked
+sqlite-rs app.db</code></pre>
+            </div>
+
+            <div class="code-card code-card--wrap">
+              <div class="code-head">
+                <span class="meta">02 · ONE-SHOT SQL — WAL, FOREIGN KEYS, RETURNING, INTEGRITY CHECK</span>
+                <button type="button" class="copy-btn" data-copy-target="#code-cli-2" aria-label="Copy one-shot SQL example"><span data-copy-label>COPY</span></button>
+              </div>
+<pre><code id="code-cli-2">sqlite-rs --mode table app.db "PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; CREATE TABLE t(id INTEGER PRIMARY KEY, name TEXT); INSERT INTO t VALUES (1, 'rust') RETURNING *; PRAGMA integrity_check;"</code></pre>
+            </div>
+
+            <div class="flag-row" aria-label="Useful CLI flags">
+              <span><code>--mode table|column|csv|json|list</code></span>
+              <span><code>--readonly</code></span>
+              <span><code>-f script.sql</code></span>
+              <span><code>--stats</code></span>
+              <span><code>.tables</code> <code>.schema</code> <code>.indexes</code></span>
+            </div>
+          </div>
+
+          <div class="code-panel" id="panel-rust" role="tabpanel" aria-labelledby="tab-rust" hidden>
+            <div class="code-card">
+              <div class="code-head">
+                <span class="meta">01 · CARGO.TOML — PIN THE SHIPPED TAG</span>
+                <button type="button" class="copy-btn" data-copy-target="#code-rust-1" aria-label="Copy Cargo.toml dependency"><span data-copy-label>COPY</span></button>
+              </div>
+<pre><code id="code-rust-1">[dependencies]
+sqlite-core = { git = "https://github.com/VesperAkshay/sqlite-rs", tag = "v0.7.0" }</code></pre>
+            </div>
+
+            <div class="code-card">
+              <div class="code-head">
+                <span class="meta">02 · SRC/MAIN.RS — FROM <code>crates/sqlite-core/examples/api_quickstart.rs</code></span>
+                <button type="button" class="copy-btn" data-copy-target="#code-rust-2" aria-label="Copy Rust API example"><span data-copy-label>COPY</span></button>
+              </div>
+<pre><code id="code-rust-2">use sqlite_core::{OpenOptions, PageSize, params};
+
+fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+    let mut db = OpenOptions::new()
+        .page_size(PageSize::new(4096)?)
+        .max_operator_memory(Some(16 * 1024 * 1024))
+        .open_in_memory()?;
+
+    db.execute(
+        "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL, score INTEGER CHECK (score &gt;= 0));",
+    )?;
+
+    db.transaction(|tx| {
+        let sp = tx.savepoint("seed")?;
+        tx.execute_params(
+            "INSERT INTO users (name, score) VALUES (?, ?);",
+            params!["Akshay", 98_i64],
+        )?;
+        tx.execute_params(
+            "INSERT INTO users (name, score) VALUES (?, ?);",
+            params!["Vesper", 100_i64],
+        )?;
+        sp.commit()?;
+        Ok(())
+    })?;
+
+    let top: (i64, String, i64) = db.query_row(
+        "SELECT id, name, score FROM users WHERE score &gt;= ? ORDER BY score DESC LIMIT 1;",
+        params![95_i64],
+        |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+    )?;
+    println!("{top:?}");
+    Ok(())
+}</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <aside class="start-notes" aria-label="Quick start notes">
+          <div class="note-card">
+            <div class="meta oxide">REQUIREMENTS</div>
+            <ul class="check-list">
+              <li>Rust <strong>1.89</strong> or newer (Rust 2024 edition)</li>
+              <li>No C compiler, no system SQLite, no <code>libsqlite3</code></li>
+              <li><code>std</code>-only, zero third-party crates</li>
+              <li>Windows, macOS, and Linux</li>
+            </ul>
+            <p class="note-fine">Inside the repo: <code>cargo run --locked -p sqlite-core --example api_quickstart</code></p>
+          </div>
+
+          <div class="note-card note-card--warn">
+            <div class="meta oxide">NO CRATES.IO RELEASE YET</div>
+            <p>Use the git dependency pinned to <code>tag = "v0.7.0"</code>, or a path dependency inside the workspace. A crates.io release has not shipped.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PLATE 07 — SCOPE & COMPATIBILITY
+         ====================================================================== -->
+    <section class="plate plate-scope" id="scope" aria-labelledby="scope-title">
+      <header class="plate-head">
+        <div class="plate-kicker meta"><span class="oxide">ACT VII / THE EDGES</span><span>07 / SCOPE &amp; COMPATIBILITY — READ BEFORE YOU SWAP OUT LIBSQLITE3</span></div>
+        <h2 class="plate-title f-grotesk" id="scope-title">Know the edges <span class="f-serif italic">before you switch.</span></h2>
+      </header>
+
+      <div class="scope-callout">
+        <p class="scope-callout-lead f-serif">Format-compatible is not the same as <em>drop-in</em>.</p>
+        <p>Ferric targets SQLite’s on-disk Format 3 files, rollback-journal, and <code>-wal</code> protocol. It does not expose SQLite’s C API and is not a drop-in replacement for upstream <code>libsqlite3</code>. The details live in <a class="inline-link" href="https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/compatibility-matrix.md" target="_blank" rel="noopener noreferrer">docs/compatibility-matrix.md ↗</a>.</p>
+      </div>
+
+      <div class="scope-grid">
+        <article class="scope-card">
+          <div class="meta oxide">IN THE ENGINE TODAY</div>
+          <ul class="scope-list scope-list--yes">
+            <li>Format 3 <code>.db</code> files, <code>DELETE</code> journals, and <code>-wal</code> files</li>
+            <li><code>sqlite_schema</code> and <code>sqlite_stat1</code>; <code>PRAGMA integrity_check</code>; <code>VACUUM</code></li>
+            <li>Live multi-process access between Ferric processes in DELETE and WAL modes</li>
+            <li>Window functions, CTEs, triggers, <code>STRICT</code> tables, generated columns, expression and partial indexes</li>
+            <li>Prepared statements, nested savepoints, <code>RETURNING</code>, <code>UPSERT</code>, <code>FOREIGN KEY</code> enforcement</li>
+          </ul>
+        </article>
+
+        <article class="scope-card">
+          <div class="meta oxide">NOT YET IMPLEMENTED</div>
+          <ul class="scope-list scope-list--no">
+            <li><code>WITHOUT ROWID</code> tables <span class="scope-when">planned for v0.8.0</span></li>
+            <li><code>INSTEAD OF</code> view triggers</li>
+            <li><code>VACUUM INTO</code></li>
+            <li>SQLite C API and loadable extensions</li>
+            <li>Live concurrent access mixed with upstream <code>sqlite3</code> processes</li>
+          </ul>
+        </article>
+
+        <article class="scope-card scope-card--table">
+          <div class="meta oxide">MULTI-PROCESS ACCESS</div>
+          <table class="scope-table">
+            <thead>
+              <tr><th scope="col">Pairing</th><th scope="col">Mode</th><th scope="col">Behaviour</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>Ferric ↔ Ferric</code></td>
+                <td>DELETE / WAL</td>
+                <td>Live concurrent access. Whole-file locks plus a <code>&lt;db&gt;-wal-lck</code> sidecar, implemented with <code>std</code> only.</td>
+              </tr>
+              <tr>
+                <td><code>Ferric ↔ upstream sqlite3</code></td>
+                <td>Any</td>
+                <td>Quiescent / serialized only. On Unix, <code>flock</code> and SQLite’s POSIX <code>fcntl</code> byte-range locks live in separate lock tables and do not interlock.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="scope-foot">All of this is built under <code>#![forbid(unsafe_code)]</code> using <code>std</code>-only primitives, which is exactly why the lock protocol differs from upstream C SQLite.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PLATE 08 — ROADMAP
+         ====================================================================== -->
+    <section class="plate plate-roadmap band-alt" id="roadmap" aria-labelledby="roadmap-title">
+      <header class="plate-head">
+        <div class="plate-kicker meta"><span class="oxide">ACT VIII / THE ANVIL</span><span>08 / ROADMAP — WHAT SHIPPED · WHAT’S NEXT</span></div>
+        <h2 class="plate-title f-grotesk" id="roadmap-title">v0.7.0 is on the shelf. <span class="f-serif italic">v0.8.0 is on the anvil.</span></h2>
+        <p class="plate-intro">The workspace on <code>main</code> already reports version <code>0.8.0-dev</code>. These are the milestones as recorded in the repository README.</p>
+      </header>
+
+      <ol class="timeline">
+        <li class="timeline-item timeline-item--next">
+          <div class="timeline-mark">
+            <span class="version-chip version-chip--next f-grotesk">v0.8.0</span>
+            <span class="meta status-next">IN DEVELOPMENT</span>
+          </div>
+          <div class="timeline-body">
+            <h3 class="timeline-title f-grotesk">Spill, cursors, and WITHOUT ROWID</h3>
+            <ul class="timeline-list">
+              <li>External temp-file spill for <code>Sort</code> and <code>HashJoin</code> operators</li>
+              <li>Dirty-page spill past 16 MiB</li>
+              <li>Persistent B-tree write cursors</li>
+              <li><code>WITHOUT ROWID</code> tables</li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="timeline-item timeline-item--current">
+          <div class="timeline-mark">
+            <span class="version-chip f-grotesk">v0.7.0</span>
+            <span class="meta status-shipped">SHIPPED · CURRENT</span>
+          </div>
+          <div class="timeline-body">
+            <h3 class="timeline-title f-grotesk">Window functions, triggers, and 120,000-step parity</h3>
+            <ul class="timeline-list">
+              <li>Window functions (<code>OVER</code>, named <code>WINDOW</code>, <code>ROWS</code>/<code>RANGE</code>/<code>GROUPS</code>, <code>EXCLUDE</code>), <code>UPDATE ... FROM</code>, aggregate <code>FILTER</code>, <code>NULLS FIRST/LAST</code></li>
+              <li><code>STRICT</code> tables, <code>VIRTUAL</code>/<code>STORED</code> generated columns, expression indexes, triggers with <code>RAISE(...)</code> and <code>PRAGMA recursive_triggers</code></li>
+              <li><code>INTEGER PRIMARY KEY AUTOINCREMENT</code> Format 3 fix, multi-way overflow leaf splits</li>
+              <li>120,000-step differential parity against SQLite 3.54.1</li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="timeline-item">
+          <div class="timeline-mark">
+            <span class="version-chip f-grotesk">v0.6.0</span>
+            <span class="meta status-shipped">SHIPPED</span>
+          </div>
+          <div class="timeline-body">
+            <h3 class="timeline-title f-grotesk">Modular engine, savepoints, DP joins</h3>
+            <ul class="timeline-list">
+              <li>Modularised <code>executor</code>, <code>pager</code>, and <code>transaction</code>; <code>O(1)</code> LRU <code>PageCache</code>; transactions spanning more than 64 dirty pages</li>
+              <li>Nested <code>SAVEPOINT</code> with RAII <code>Savepoint</code>, <code>OR IGNORE</code>/<code>REPLACE</code>, <code>RETURNING</code>, <code>CREATE</code>/<code>DROP VIEW</code></li>
+              <li><code>FOREIGN KEY</code> enforcement, partial indexes, DP join optimiser, <code>max_operator_memory</code>, sealed public API</li>
+            </ul>
+          </div>
+        </li>
+
+        <li class="timeline-item">
+          <div class="timeline-mark">
+            <span class="version-chip f-grotesk">v0.5.x</span>
+            <span class="meta status-shipped">SHIPPED</span>
+          </div>
+          <div class="timeline-body">
+            <h3 class="timeline-title f-grotesk">Streaming query engine and WAL concurrency</h3>
+            <ul class="timeline-list">
+              <li><strong>v0.5.0:</strong> streaming query engine (<code>RowStream</code>, <code>HashJoin</code>, covering scans, Top-N <code>LIMIT</code>), persistent WAL handle, 3-tier multi-process WAL concurrency, <code>UPSERT</code>, CTEs, subqueries, compound <code>SELECT</code></li>
+              <li><strong>v0.5.1:</strong> deep-audit patch across WAL locking, <code>FileWalStore</code> inode revalidation, pager statement undo, planner / executor / API fixes</li>
+            </ul>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ======================================================================
+         PLATE 09 — DOCUMENTATION + COLOPHON FOOTER
+         ====================================================================== -->
+    <section class="plate plate-docs" id="docs" aria-labelledby="docs-title">
+      <header class="plate-head">
+        <div class="plate-kicker meta"><span class="oxide">CODA / THE SOURCE</span><span>09 / DOCUMENTATION — READ THE SOURCE OF TRUTH</span></div>
+        <h2 class="plate-title f-grotesk" id="docs-title">The repository is <span class="f-serif italic">the manual.</span></h2>
+        <p class="plate-intro">Every claim on this page traces back to a file in <a class="inline-link" href="https://github.com/VesperAkshay/sqlite-rs" target="_blank" rel="noopener noreferrer">github.com/VesperAkshay/sqlite-rs</a>.</p>
+      </header>
+
+      <div class="docs-grid">
+        <a class="doc-card" href="https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/architecture.md" target="_blank" rel="noopener noreferrer">
+          <div class="doc-top"><span class="meta">01</span><span class="meta doc-open">OPEN ↗</span></div>
+          <h3 class="doc-title f-mono">docs/architecture.md</h3>
+          <p>Crate boundaries, execution pipeline, and transaction lifecycle.</p>
+        </a>
+        <a class="doc-card" href="https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/compatibility-matrix.md" target="_blank" rel="noopener noreferrer">
+          <div class="doc-top"><span class="meta">02</span><span class="meta doc-open">OPEN ↗</span></div>
+          <h3 class="doc-title f-mono">docs/compatibility-matrix.md</h3>
+          <p>SQL dialect coverage and intentional differences from C SQLite.</p>
+        </a>
+        <a class="doc-card" href="https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/storage-format.md" target="_blank" rel="noopener noreferrer">
+          <div class="doc-top"><span class="meta">03</span><span class="meta doc-open">OPEN ↗</span></div>
+          <h3 class="doc-title f-mono">docs/storage-format.md</h3>
+          <p>Format 3 header layout, B-tree framing, and WAL checksums.</p>
+        </a>
+        <a class="doc-card" href="https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/cli-reference.md" target="_blank" rel="noopener noreferrer">
+          <div class="doc-top"><span class="meta">04</span><span class="meta doc-open">OPEN ↗</span></div>
+          <h3 class="doc-title f-mono">docs/cli-reference.md</h3>
+          <p>Flags, dot commands, output modes, and scripting.</p>
+        </a>
+        <a class="doc-card" href="https://github.com/VesperAkshay/sqlite-rs/blob/main/benchmarks/README.md" target="_blank" rel="noopener noreferrer">
+          <div class="doc-top"><span class="meta">05</span><span class="meta doc-open">OPEN ↗</span></div>
+          <h3 class="doc-title f-mono">benchmarks/README.md</h3>
+          <p>Benchmark methodology and versioned baselines.</p>
+        </a>
+        <a class="doc-card" href="https://github.com/VesperAkshay/sqlite-rs#readme" target="_blank" rel="noopener noreferrer">
+          <div class="doc-top"><span class="meta">06</span><span class="meta doc-open">OPEN ↗</span></div>
+          <h3 class="doc-title f-mono">README.md</h3>
+          <p>Overview, scorecard, quick start, and roadmap.</p>
+        </a>
+      </div>
+
+      <footer class="colophon">
+        <div class="colophon-main">
+          <figure class="makers-mark">
+            <img src="assets/img/makers-mark.jpg" width="864" height="1152" loading="lazy" decoding="async" alt="Engraved Ferric maker's mark: a mechanical anvil, B-tree, and gear emblem inscribed FERRIC and VESPERAKSHAY." />
+            <figcaption class="meta">MAKER’S MARK — VESPERAKSHAY</figcaption>
+          </figure>
+          <div class="colophon-text">
+            <p class="colophon-lead f-serif">Clean-room SQLite Format 3, forged one tested step at a time.</p>
+            <div class="meta colophon-meta">
+              SPECIMEN F3 // DEC 2026 // KANPUR — OPEN SOURCE<br />
+              MIT LICENSED · BUILT IN SAFE RUST BY VESPERAKSHAY<br />
+              SQLITE FORMAT 3 FILE-FORMAT COMPATIBILITY ONLY. NOT AFFILIATED WITH THE SQLITE PROJECT.
+            </div>
+            <div class="colophon-links">
+              <a href="https://github.com/VesperAkshay/sqlite-rs" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>
+              <a href="https://github.com/VesperAkshay/sqlite-rs/issues" target="_blank" rel="noopener noreferrer">ISSUES ↗</a>
+              <a href="https://github.com/VesperAkshay/sqlite-rs/releases" target="_blank" rel="noopener noreferrer">RELEASES ↗</a>
+              <a href="https://github.com/VesperAkshay/sqlite-rs/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE (MIT) ↗</a>
+              <a href="https://ferric.tech" target="_blank" rel="noopener noreferrer" class="oxide">FERRIC.TECH ↗</a>
+            </div>
+          </div>
+        </div>
+        <div class="ghost-word f-grotesk" aria-hidden="true">ferric</div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Mobile quick navigation -->
+  <nav class="mobile-nav" aria-label="Sections">
+    <a href="#specification">CLAIM</a>
+    <a href="#architecture">ENGINE</a>
+    <a href="#durability">PROMISE</a>
+    <a href="#capabilities">LEDGER</a>
+    <a href="#proof">PROOF</a>
+    <a href="#benchmarks">BENCH</a>
+    <a href="#quickstart">START</a>
+    <a href="#scope">SCOPE</a>
+    <a href="#roadmap">ROADMAP</a>
+    <a href="#docs">DOCS</a>
+  </nav>
+
+  <div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
+
+  <!-- Embedded 3D geometry + bundled runtime -->
+  <script defer src="assets/js/models.data.js"></script>
+  <script defer src="assets/js/app.bundle.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+# BTREE RIG — sqlite-rs architecture sculpture
+# A three-level B-tree seek on a cast-iron bed: one root page, three branch
+# pages, six leaf pages, brass guide rods, and a hot seek bead that walks
+# root -> branch -> leaf. Part names are stable; src/btree.js animates them.
+
+def plate(w, d, t=0.16) = box(w, d, t, z0=0)
+  | bevel(vertical, 0.045, segs=2)
+
+# ---------- cast-iron bed ----------
+btree_base = box(6.80, 4.80, 0.30, z0=0)
+  | bevel(vertical, 0.08, segs=2)
+  | mat("btree_iron", color=(0.085, 0.082, 0.078), metallic=0.62, roughness=0.42)
+
+btree_inlay = union([
+    box(6.20, 0.05, 0.03, z0=0.30, at=(0, 2.12, 0)),
+    box(6.20, 0.05, 0.03, z0=0.30, at=(0, -2.12, 0)),
+    box(0.05, 4.24, 0.03, z0=0.30, at=(2.88, 0, 0)),
+    box(0.05, 4.24, 0.03, z0=0.30, at=(-2.88, 0, 0))
+  ])
+  | mat("btree_oxide", color=(0.79, 0.23, 0.12), metallic=0.38, roughness=0.38)
+
+_btree_bolts = [
+    cyl(0.12, 0.06, segs=6, z0=0.30, at=(3.05, 2.05, 0)),
+    cyl(0.12, 0.06, segs=6, z0=0.30, at=(-3.05, 2.05, 0)),
+    cyl(0.12, 0.06, segs=6, z0=0.30, at=(3.05, -2.05, 0)),
+    cyl(0.12, 0.06, segs=6, z0=0.30, at=(-3.05, -2.05, 0))
+  ]
+btree_bolts = union(_btree_bolts)
+  | mat("btree_brass", color=(0.54, 0.48, 0.36), metallic=0.78, roughness=0.34)
+
+# ---------- page plates ----------
+btree_root = plate(2.60, 1.00)
+  | move(0, 1.62, 0.50)
+  | mat("btree_bone", color=(0.91, 0.89, 0.85), metallic=0.12, roughness=0.56)
+
+btree_branch_0 = plate(1.70, 0.82)
+  | move(-1.90, 0.22, 0.50)
+  | mat("btree_bone", color=(0.91, 0.89, 0.85), metallic=0.12, roughness=0.56)
+
+btree_branch_1 = plate(1.70, 0.82)
+  | move(0, 0.22, 0.50)
+  | mat("btree_bone", color=(0.91, 0.89, 0.85), metallic=0.12, roughness=0.56)
+
+btree_branch_2 = plate(1.70, 0.82)
+  | move(1.90, 0.22, 0.50)
+  | mat("btree_bone", color=(0.91, 0.89, 0.85), metallic=0.12, roughness=0.56)
+
+btree_leaf_0 = plate(1.25, 0.72)
+  | move(-2.55, -1.25, 0.50)
+  | mat("btree_bone", color=(0.91, 0.89, 0.85), metallic=0.12, roughness=0.56)
+
+btree_leaf_1 = plate(1.25, 0.72)
+  | move(-1.55, -1.25, 0.50)
+  | mat("btree_bone", color=(0.91, 0.89, 0.85), metallic=0.12, roughness=0.56)
+
+btree_leaf_2 = plate(1.25, 0.72)
+  | move(-0.55, -1.25, 0.50)
+  | mat("btree_bone", color=(0.91, 0.89, 0.85), metallic=0.12, roughness=0.56)
+
+btree_leaf_3 = plate(1.25, 0.72)
+  | move(0.55, -1.25, 0.50)
+  | mat("btree_bone", color=(0.91, 0.89, 0.85), metallic=0.12, roughness=0.56)
+
+btree_leaf_4 = plate(1.25, 0.72)
+  | move(1.55, -1.25, 0.50)
+  | mat("btree_bone", color=(0.91, 0.89, 0.85), metallic=0.12, roughness=0.56)
+
+btree_leaf_5 = plate(1.25, 0.72)
+  | move(2.55, -1.25, 0.50)
+  | mat("btree_bone", color=(0.91, 0.89, 0.85), metallic=0.12, roughness=0.56)
+
+# ---------- oxide cell blocks on every page ----------
+_btree_cells = [
+    # root: three cells
+    box(0.52, 0.48, 0.05, z0=0.66, at=(-0.72, 1.62, 0)),
+    box(0.52, 0.48, 0.05, z0=0.66, at=(0, 1.62, 0)),
+    box(0.52, 0.48, 0.05, z0=0.66, at=(0.72, 1.62, 0)),
+    # branch 0
+    box(0.42, 0.38, 0.05, z0=0.66, at=(-2.28, 0.22, 0)),
+    box(0.42, 0.38, 0.05, z0=0.66, at=(-1.52, 0.22, 0)),
+    # branch 1
+    box(0.42, 0.38, 0.05, z0=0.66, at=(-0.38, 0.22, 0)),
+    box(0.42, 0.38, 0.05, z0=0.66, at=(0.38, 0.22, 0)),
+    # branch 2
+    box(0.42, 0.38, 0.05, z0=0.66, at=(1.52, 0.22, 0)),
+    box(0.42, 0.38, 0.05, z0=0.66, at=(2.28, 0.22, 0)),
+    # leaves
+    box(0.32, 0.34, 0.05, z0=0.66, at=(-2.83, -1.25, 0)),
+    box(0.32, 0.34, 0.05, z0=0.66, at=(-2.27, -1.25, 0)),
+    box(0.32, 0.34, 0.05, z0=0.66, at=(-1.83, -1.25, 0)),
+    box(0.32, 0.34, 0.05, z0=0.66, at=(-1.27, -1.25, 0)),
+    box(0.32, 0.34, 0.05, z0=0.66, at=(-0.83, -1.25, 0)),
+    box(0.32, 0.34, 0.05, z0=0.66, at=(-0.27, -1.25, 0)),
+    box(0.32, 0.34, 0.05, z0=0.66, at=(0.27, -1.25, 0)),
+    box(0.32, 0.34, 0.05, z0=0.66, at=(0.83, -1.25, 0)),
+    box(0.32, 0.34, 0.05, z0=0.66, at=(1.27, -1.25, 0)),
+    box(0.32, 0.34, 0.05, z0=0.66, at=(1.83, -1.25, 0)),
+    box(0.32, 0.34, 0.05, z0=0.66, at=(2.27, -1.25, 0)),
+    box(0.32, 0.34, 0.05, z0=0.66, at=(2.83, -1.25, 0))
+  ]
+btree_cells = union(_btree_cells)
+  | mat("btree_oxide", color=(0.79, 0.23, 0.12), metallic=0.38, roughness=0.38)
+
+# ---------- brass guide rods between levels ----------
+_btree_guides = [
+    tube([(0, 1.12, 0.44), (-1.90, 0.63, 0.44)], r=0.028),
+    tube([(0, 1.12, 0.44), (0, 0.63, 0.44)], r=0.028),
+    tube([(0, 1.12, 0.44), (1.90, 0.63, 0.44)], r=0.028),
+    tube([(-1.90, -0.19, 0.44), (-2.55, -0.89, 0.44)], r=0.028),
+    tube([(-1.90, -0.19, 0.44), (-1.55, -0.89, 0.44)], r=0.028),
+    tube([(0, -0.19, 0.44), (-0.55, -0.89, 0.44)], r=0.028),
+    tube([(0, -0.19, 0.44), (0.55, -0.89, 0.44)], r=0.028),
+    tube([(1.90, -0.19, 0.44), (1.55, -0.89, 0.44)], r=0.028),
+    tube([(1.90, -0.19, 0.44), (2.55, -0.89, 0.44)], r=0.028)
+  ]
+btree_guides = union(_btree_guides)
+  | mat("btree_brass", color=(0.54, 0.48, 0.36), metallic=0.78, roughness=0.34)
+
+# ---------- seek bead + halo ----------
+btree_bead = sphere(0.15, segs=24, rings=16)
+  | move(0, 1.62, 0.88)
+  | mat("btree_hot", color=(0.82, 0.26, 0.13), metallic=0.34, roughness=0.36, emissive=(0.55, 0.10, 0.04), emissive_strength=0.35)
+
+btree_halo = torus(0.27, 0.028, segs=48, rings=8)
+  | move(0, 1.62, 0.88)
+  | mat("btree_brass", color=(0.54, 0.48, 0.36), metallic=0.78, roughness=0.34)
+
+# ---------- nameplate ----------
+btree_tag = text3d("B-TREE", height=0.16, depth=0.03)
+  | move(0, -2.12, 0.31)
+  | mat("btree_bone", color=(0.91, 0.89, 0.85), metallic=0.12, roughness=0.56)

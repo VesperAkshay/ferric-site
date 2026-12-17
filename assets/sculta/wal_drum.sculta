@@ -1,0 +1,81 @@
+# WAL DRUM — sqlite-rs durability sculpture
+# A cast-iron journal drum ringed with oxide/bone WAL frames, a brass read
+# head, a checkpoint hoop, and a hot commit bead. Part names are stable;
+# src/drum.js rotates the drum and animates the head, hoop, and bead.
+
+# ---------- cast-iron bed ----------
+drum_base = box(5.60, 3.80, 0.30, z0=0)
+  | bevel(vertical, 0.08, segs=2)
+  | mat("drum_iron", color=(0.085, 0.082, 0.078), metallic=0.62, roughness=0.42)
+
+drum_bed = box(4.80, 3.00, 0.04, z0=0.30)
+  | bevel(vertical, 0.03, segs=1)
+  | mat("drum_oxide", color=(0.79, 0.23, 0.12), metallic=0.38, roughness=0.38)
+
+_drum_bolts = [
+    cyl(0.12, 0.06, segs=6, z0=0.30, at=(2.45, 1.55, 0)),
+    cyl(0.12, 0.06, segs=6, z0=0.30, at=(-2.45, 1.55, 0)),
+    cyl(0.12, 0.06, segs=6, z0=0.30, at=(2.45, -1.55, 0)),
+    cyl(0.12, 0.06, segs=6, z0=0.30, at=(-2.45, -1.55, 0))
+  ]
+drum_bolts = union(_drum_bolts)
+  | mat("drum_brass", color=(0.54, 0.48, 0.36), metallic=0.78, roughness=0.34)
+
+# ---------- drum body ----------
+drum_body = cyl(1.45, 2.40, segs=48, axis=x, at=(0, 0, 1.75))
+  | mat("drum_iron", color=(0.10, 0.095, 0.09), metallic=0.66, roughness=0.38)
+
+# Brass hub discs and axle stubs leave the iron drum face visible.
+drum_caps = union([
+    cyl(0.96, 0.10, segs=48, axis=x, at=(1.22, 0, 1.75)),
+    cyl(0.96, 0.10, segs=48, axis=x, at=(-1.22, 0, 1.75)),
+    cyl(0.34, 0.26, segs=32, axis=x, at=(1.34, 0, 1.75)),
+    cyl(0.34, 0.26, segs=32, axis=x, at=(-1.34, 0, 1.75))
+  ])
+  | mat("drum_brass", color=(0.54, 0.48, 0.36), metallic=0.78, roughness=0.34)
+
+# Oxide boss on the drive end.
+drum_boss = cyl(0.16, 0.10, segs=24, axis=x, at=(1.50, 0, 1.75))
+  | mat("drum_oxide", color=(0.79, 0.23, 0.12), metallic=0.38, roughness=0.38)
+
+# Alternating frames sit proud of the drum surface.
+_frames_oxide = [
+    box(2.18, 0.24, 0.10,
+        at=(0, 1.47 * cos(i * 2 * pi / 14), 1.75 + 1.47 * sin(i * 2 * pi / 14)),
+        rot=(i * 360 / 14 - 90, 0, 0))
+    for i in range(0, 14, 2)
+  ]
+drum_frames = union(_frames_oxide)
+  | mat("drum_oxide", color=(0.79, 0.23, 0.12), metallic=0.38, roughness=0.38)
+
+_frames_bone = [
+    box(2.18, 0.24, 0.10,
+        at=(0, 1.47 * cos(i * 2 * pi / 14), 1.75 + 1.47 * sin(i * 2 * pi / 14)),
+        rot=(i * 360 / 14 - 90, 0, 0))
+    for i in range(1, 14, 2)
+  ]
+drum_frames_bone = union(_frames_bone)
+  | mat("drum_bone", color=(0.91, 0.89, 0.85), metallic=0.12, roughness=0.56)
+
+# ---------- read head ----------
+drum_head = union([
+    box(0.58, 0.58, 0.34, at=(0, 0, 3.34)) | bevel(vertical, 0.035, segs=1),
+    box(0.34, 0.34, 0.12, at=(0, 0, 3.68)) | bevel(vertical, 0.025, segs=1)
+  ])
+  | mat("drum_brass", color=(0.54, 0.48, 0.36), metallic=0.78, roughness=0.34)
+
+# ---------- checkpoint hoop ----------
+drum_hoop = torus(1.72, 0.065, segs=72, rings=10)
+  | rot(0, 90, 0)
+  | move(-0.95, 0, 1.75)
+  | mat("drum_brass", color=(0.54, 0.48, 0.36), metallic=0.78, roughness=0.34)
+
+# ---------- commit bead ----------
+drum_commit = sphere(0.16, segs=24, rings=16)
+  | move(0.80, 0, 3.72)
+  | mat("drum_hot", color=(0.82, 0.26, 0.13), metallic=0.34, roughness=0.36, emissive=(0.55, 0.10, 0.04), emissive_strength=0.35)
+
+# ---------- nameplate ----------
+drum_tag = text3d("WAL", height=0.26, depth=0.04)
+  | move(0, -1.62, 0.31)
+  | mat("drum_bone", color=(0.91, 0.89, 0.85), metallic=0.12, roughness=0.56)
