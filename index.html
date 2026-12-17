@@ -67,7 +67,7 @@
   <link rel="preload" href="assets/fonts/syne-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin />
 
-  <link rel="stylesheet" href="assets/css/site.856d8bb7.css" />
+  <link rel="stylesheet" href="assets/css/site.14377d74.css" />
   <noscript>
     <style>
       .core-fallback, .seal-fallback, .btree-fallback, .drum-fallback { display: block !important; }
@@ -131,13 +131,13 @@
             <span>ON THE ANVIL: v0.8.0</span>
           </div>
           <nav class="masthead-cell span-4 masthead-nav" aria-label="Section navigation">
-            <a href="#specification" data-spy>[CLAIM]</a>
-            <a href="#architecture" data-spy>[ENGINE]</a>
-            <a href="#capabilities" data-spy>[LEDGER]</a>
-            <a href="#proof" data-spy>[PROOF]</a>
-            <a href="#benchmarks" data-spy>[BENCH]</a>
-            <a href="#quickstart" data-spy>[START]</a>
-            <a href="#docs" data-spy>[DOCS]</a>
+            <a href="#specification" data-spy>Overview</a>
+            <a href="#architecture" data-spy>Architecture</a>
+            <a href="#proof" data-spy>Proof</a>
+            <a href="#benchmarks" data-spy>Benchmarks</a>
+            <a href="#quickstart" data-spy>Quickstart</a>
+            <a href="#docs" data-spy>Docs</a>
+            <button type="button" id="cmdk-trigger" class="cmdk-trigger" aria-label="Open command palette (Ctrl+K or Command+K)" title="Search &amp; jump (⌘K)">⌘K</button>
           </nav>
           <div class="masthead-cell span-1 masthead-gh">
             <a href="https://github.com/VesperAkshay/sqlite-rs" target="_blank" rel="noopener noreferrer" aria-label="Ferric on GitHub">GH ↗</a>
@@ -937,22 +937,30 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
 
   <!-- Mobile quick navigation -->
   <nav class="mobile-nav" aria-label="Sections">
-    <a href="#specification">CLAIM</a>
-    <a href="#architecture">ENGINE</a>
-    <a href="#durability">PROMISE</a>
-    <a href="#capabilities">LEDGER</a>
-    <a href="#proof">PROOF</a>
-    <a href="#benchmarks">BENCH</a>
-    <a href="#quickstart">START</a>
-    <a href="#scope">SCOPE</a>
-    <a href="#roadmap">ROADMAP</a>
-    <a href="#docs">DOCS</a>
+    <a href="#architecture">Engine</a>
+    <a href="#proof">Proof</a>
+    <a href="#benchmarks">Bench</a>
+    <a href="#quickstart">Start</a>
+    <a href="#docs">Docs</a>
   </nav>
+
+  <!-- Command Palette (native modal dialog) -->
+  <dialog id="cmdk-dialog" class="cmdk-dialog" aria-labelledby="cmdk-title">
+    <div class="cmdk-shell">
+      <div class="cmdk-head">
+        <label for="cmdk-input" id="cmdk-title" class="sr-only">Search sections, capabilities, and actions</label>
+        <span class="meta oxide" aria-hidden="true">⌘K</span>
+        <input id="cmdk-input" class="cmdk-input" type="search" placeholder="Jump to section, capability, or action…" autocomplete="off" spellcheck="false" />
+        <button type="button" id="cmdk-close" class="cmdk-close meta" aria-label="Close command palette">ESC</button>
+      </div>
+      <div id="cmdk-list" class="cmdk-list" role="listbox" aria-label="Search results"></div>
+    </div>
+  </dialog>
 
   <div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
 
   <!-- Embedded 3D geometry + bundled runtime -->
   <script defer src="assets/js/models.fd81bf55.js"></script>
-  <script defer src="assets/js/app.f23684c4.js"></script>
+  <script defer src="assets/js/app.46cbb205.js"></script>
 </body>
 </html>

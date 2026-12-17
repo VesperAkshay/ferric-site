@@ -472,59 +472,51 @@ function wireBenchmarks() {
   const tabs = $$('[role="tab"]', tabsHost);
   let activeSuite = SUITES[0];
   let activeFilter = 'all';
+  let searchQuery = '';
+  let sortOrder = 'default';
 
-  function render(suite) {
-    activeSuite = suite;
-    const allRows = suite.workloads.map(([name, rs, c, ratio, note]) => {
-      const max = Math.max(rs, c);
-      const wRs = Math.max(2, (rs / max) * 100);
-      const wC = Math.max(2, (c / max) * 100);
-      const kind = ratio < 0.97 ? 'fast' : ratio > 1.03 ? 'slow' : 'parity';
-      const word = kind === 'fast' ? 'faster' : kind === 'slow' ? 'slower' : 'parity';
-      return { name, rs, c, ratio, note, wRs, wC, kind, word };
-    });
+  const searchInput = el('input', {
+    type: 'search',
+    id: 'bench-search',
+    className: 'bench-search',
+    placeholder: 'Filter workloads…',
+    'aria-label': 'Filter benchmark workloads by name',
+    autocomplete: 'off',
+    spellcheck: 'false',
+  });
+  const sortSelect = el('select', {
+    id: 'bench-sort',
+    className: 'bench-sort',
+    'aria-label': 'Sort benchmark workloads',
+  }, [
+    el('option', { value: 'default', text: 'Order: Default' }),
+    el('option', { value: 'fastest', text: 'Ratio: Fastest first' }),
+    el('option', { value: 'slowest', text: 'Ratio: Slowest first' }),
+  ]);
+  const filtersHost = el('div', { className: 'bench-filters', role: 'group', 'aria-label': 'Filter workloads by outcome' });
+  const extremesHost = el('span', { className: 'bench-extremes' });
+  const controlsHost = el('div', { className: 'bench-tools' }, [searchInput, sortSelect]);
 
-    const faster = allRows.filter((r) => r.kind === 'fast').length;
-    const parity = allRows.filter((r) => r.kind === 'parity').length;
-    const slower = allRows.filter((r) => r.kind === 'slow').length;
-    const best = allRows.reduce((a, b) => (b.ratio < a.ratio ? b : a), allRows[0]);
-    const worst = allRows.reduce((a, b) => (b.ratio > a.ratio ? b : a), allRows[0]);
+  summary.replaceChildren(filtersHost, controlsHost, extremesHost);
 
-    meta.textContent = `${suite.blurb} Median of 11 measured runs after 3 warm-ups; lower is better. Bars are scaled per workload: read the millisecond values for absolute cost.`;
+  searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value.trim().toLowerCase();
+    renderRows();
+  });
+  sortSelect.addEventListener('change', () => {
+    sortOrder = sortSelect.value;
+    renderRows();
+  });
 
-    const filterBtns = [
-      ['all', `All (${allRows.length})`],
-      ['fast', `Faster (${faster})`],
-      ['parity', `Parity (${parity})`],
-      ['slow', `Slower (${slower})`],
-    ].map(([key, label]) => {
-      const active = activeFilter === key;
-      const btn = el('button', {
-        type: 'button',
-        className: `bench-filter${active ? ' is-active' : ''}`,
-        dataset: { benchFilter: key },
-        'aria-pressed': active ? 'true' : 'false',
-        text: label,
-      });
-      btn.addEventListener('click', () => {
-        activeFilter = key;
-        render(activeSuite);
-      });
-      return btn;
-    });
+  let currentAllRows = [];
 
-    summary.replaceChildren(
-      el('div', { className: 'bench-filters', role: 'group', 'aria-label': 'Filter workloads by outcome' }, filterBtns),
-      el('span', { className: 'bench-extremes' }, [
-        'Best: ',
-        el('code', { text: best.name }),
-        ` (${best.ratio.toFixed(2)}×) · Widest gap: `,
-        el('code', { text: worst.name }),
-        ` (${worst.ratio.toFixed(2)}×)`,
-      ]),
-    );
-
-    const rows = activeFilter === 'all' ? allRows : allRows.filter((r) => r.kind === activeFilter);
+  function renderRows() {
+    let rows = activeFilter === 'all' ? currentAllRows.slice() : currentAllRows.filter((r) => r.kind === activeFilter);
+    if (searchQuery) {
+      rows = rows.filter((r) => r.name.toLowerCase().includes(searchQuery) || (r.note && r.note.toLowerCase().includes(searchQuery)));
+    }
+    if (sortOrder === 'fastest') rows.sort((a, b) => a.ratio - b.ratio);
+    else if (sortOrder === 'slowest') rows.sort((a, b) => b.ratio - a.ratio);
 
     if (rows.length) {
       panel.replaceChildren(...rows.map((r, i) => el('article', {
@@ -559,6 +551,58 @@ function wireBenchmarks() {
     } else {
       panel.replaceChildren(el('p', { className: 'bench-empty', text: 'No workloads in this suite match the selected filter.' }));
     }
+  }
+
+  function render(suite) {
+    activeSuite = suite;
+    currentAllRows = suite.workloads.map(([name, rs, c, ratio, note]) => {
+      const max = Math.max(rs, c);
+      const wRs = Math.max(2, (rs / max) * 100);
+      const wC = Math.max(2, (c / max) * 100);
+      const kind = ratio < 0.97 ? 'fast' : ratio > 1.03 ? 'slow' : 'parity';
+      const word = kind === 'fast' ? 'faster' : kind === 'slow' ? 'slower' : 'parity';
+      return { name, rs, c, ratio, note, wRs, wC, kind, word };
+    });
+
+    const faster = currentAllRows.filter((r) => r.kind === 'fast').length;
+    const parity = currentAllRows.filter((r) => r.kind === 'parity').length;
+    const slower = currentAllRows.filter((r) => r.kind === 'slow').length;
+    const best = currentAllRows.reduce((a, b) => (b.ratio < a.ratio ? b : a), currentAllRows[0]);
+    const worst = currentAllRows.reduce((a, b) => (b.ratio > a.ratio ? b : a), currentAllRows[0]);
+
+    meta.textContent = `${suite.blurb} Median of 11 measured runs after 3 warm-ups; lower is better. Bars are scaled per workload: read the millisecond values for absolute cost.`;
+
+    const filterBtns = [
+      ['all', `All (${currentAllRows.length})`],
+      ['fast', `Faster (${faster})`],
+      ['parity', `Parity (${parity})`],
+      ['slow', `Slower (${slower})`],
+    ].map(([key, label]) => {
+      const active = activeFilter === key;
+      const btn = el('button', {
+        type: 'button',
+        className: `bench-filter${active ? ' is-active' : ''}`,
+        dataset: { benchFilter: key },
+        'aria-pressed': active ? 'true' : 'false',
+        text: label,
+      });
+      btn.addEventListener('click', () => {
+        activeFilter = key;
+        render(activeSuite);
+      });
+      return btn;
+    });
+
+    filtersHost.replaceChildren(...filterBtns);
+    extremesHost.replaceChildren(
+      'Best: ',
+      el('code', { text: best.name }),
+      ` (${best.ratio.toFixed(2)}×) · Widest gap: `,
+      el('code', { text: worst.name }),
+      ` (${worst.ratio.toFixed(2)}×)`,
+    );
+
+    renderRows();
     panel.dataset.suite = suite.id;
   }
 
@@ -591,6 +635,148 @@ function wireBenchmarks() {
 }
 
 /* ----------------------------------------------------------------------------
+   COMMAND PALETTE (native <dialog>, zero deps)
+   ---------------------------------------------------------------------------- */
+
+function wireCommandPalette(stockToggle) {
+  const dialog = $('#cmdk-dialog');
+  const trigger = $('#cmdk-trigger');
+  const input = $('#cmdk-input');
+  const closeBtn = $('#cmdk-close');
+  const list = $('#cmdk-list');
+  if (!dialog || !input || !list || typeof dialog.showModal !== 'function') return;
+
+  const items = [
+    { kind: 'SECTION', title: 'Overview & Specification', sub: 'What Ferric is, and isn’t', action: () => { location.hash = '#specification'; } },
+    { kind: 'SECTION', title: 'Architecture & Seven-Crate Stack', sub: 'B-tree seek, lifecycle explorer, crate rack', action: () => { location.hash = '#architecture'; } },
+    { kind: 'SECTION', title: 'Durability & WAL Promise', sub: 'Rollback journal, WAL frames, recovery', action: () => { location.hash = '#durability'; } },
+    { kind: 'SECTION', title: 'Capability Ledger', sub: 'Filterable matrix of shipped features and gaps', action: () => { location.hash = '#capabilities'; } },
+    { kind: 'SECTION', title: 'Differential Proof (Δ = 0)', sub: '120,000 lockstep steps vs SQLite 3.54.1', action: () => { location.hash = '#proof'; } },
+    { kind: 'SECTION', title: 'Benchmark Scorecard', sub: 'DELETE+FULL, WAL+NORMAL, WAL+FULL vs SQLite C', action: () => { location.hash = '#benchmarks'; } },
+    { kind: 'SECTION', title: 'Quick Start (CLI & Rust API)', sub: 'git clone, cargo install, Cargo.toml', action: () => { location.hash = '#quickstart'; } },
+    { kind: 'SECTION', title: 'Scope & Compatibility', sub: 'Multi-process locking & unsupported items', action: () => { location.hash = '#scope'; } },
+    { kind: 'SECTION', title: 'Roadmap (v0.8.0)', sub: 'Spill, cursors, and WITHOUT ROWID', action: () => { location.hash = '#roadmap'; } },
+    { kind: 'SECTION', title: 'Documentation', sub: 'Source-of-truth repository docs', action: () => { location.hash = '#docs'; } },
+    ...CAPABILITIES.map((c) => ({
+      kind: `LEDGER ${c.id}`,
+      title: c.title,
+      sub: `${c.status} — ${c.summary}`,
+      action: () => {
+        const allBtn = $('#ledger-tabs [data-filter="all"]');
+        if (allBtn) allBtn.click();
+        const row = $(`.ledger-row[data-id="${c.id}"]`);
+        if (row) {
+          const btn = $('.ledger-toggle', row);
+          if (btn && btn.getAttribute('aria-expanded') !== 'true') btn.click();
+          row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          location.hash = '#capabilities';
+        }
+      },
+    })),
+    {
+      kind: 'ACTION',
+      title: 'Copy git clone command',
+      sub: 'git clone https://github.com/VesperAkshay/sqlite-rs.git',
+      action: async () => {
+        const ok = await copyText('git clone https://github.com/VesperAkshay/sqlite-rs.git');
+        announce(ok ? 'Copied git clone command to clipboard.' : 'Copy failed.');
+      },
+    },
+    {
+      kind: 'ACTION',
+      title: 'Toggle Foundry Stock (Paper ↔ Iron)',
+      sub: 'Switch between Mill Paper light theme and Cast Iron dark theme',
+      action: () => { if (stockToggle) stockToggle.click(); },
+    },
+  ];
+
+  let activeIdx = 0;
+  let visibleItems = items;
+
+  function renderList(q) {
+    const query = q.trim().toLowerCase();
+    visibleItems = query
+      ? items.filter((it) => it.title.toLowerCase().includes(query) || it.sub.toLowerCase().includes(query) || it.kind.toLowerCase().includes(query))
+      : items;
+    activeIdx = 0;
+
+    if (!visibleItems.length) {
+      list.replaceChildren(el('p', { className: 'cmdk-empty', text: 'No matching sections, capabilities, or actions.' }));
+      return;
+    }
+
+    list.replaceChildren(...visibleItems.map((it, idx) => {
+      const btn = el('button', {
+        type: 'button',
+        role: 'option',
+        className: `cmdk-item${idx === 0 ? ' is-selected' : ''}`,
+        'aria-selected': idx === 0 ? 'true' : 'false',
+      }, [
+        el('span', { className: 'cmdk-kind meta', text: it.kind }),
+        el('span', { className: 'cmdk-main' }, [
+          el('strong', { text: it.title }),
+          el('span', { text: it.sub }),
+        ]),
+      ]);
+      btn.addEventListener('click', () => runItem(idx));
+      return btn;
+    }));
+  }
+
+  function setSelected(next) {
+    const nodes = $$('.cmdk-item', list);
+    if (!nodes.length) return;
+    activeIdx = (next + nodes.length) % nodes.length;
+    nodes.forEach((n, i) => {
+      const on = i === activeIdx;
+      n.classList.toggle('is-selected', on);
+      n.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on) n.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  function runItem(idx) {
+    const it = visibleItems[idx];
+    dialog.close();
+    if (it) it.action();
+  }
+
+  function openPalette() {
+    input.value = '';
+    renderList('');
+    dialog.showModal();
+    input.focus();
+  }
+
+  if (trigger) trigger.addEventListener('click', openPalette);
+  if (closeBtn) closeBtn.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+  input.addEventListener('input', () => renderList(input.value));
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setSelected(activeIdx + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setSelected(activeIdx - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); runItem(activeIdx); }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (dialog.open) dialog.close();
+      else openPalette();
+    } else if (e.key === '/' && !dialog.open) {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+        e.preventDefault();
+        openPalette();
+      }
+    }
+  });
+}
+
+/* ----------------------------------------------------------------------------
    BOOT
    ---------------------------------------------------------------------------- */
 
@@ -608,6 +794,7 @@ async function boot() {
 
   // ---- stock toggle ----
   const stockToggle = $('#stock-toggle');
+  wireCommandPalette(stockToggle);
   const metaTheme = $('meta[name="theme-color"]');
   const metaScheme = $('meta[name="color-scheme"]');
 
