@@ -9,6 +9,7 @@
   <meta name="theme-color" content="#E8E4DC" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="robots" content="index, follow" />
+  <meta name="author" content="VesperAkshay" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uUGmDm2m+kyxsQfY9JekgESPCeDIcWy/nB46TozgxMM='; style-src 'self' 'sha256-x0v9BKssj0rSEjXYY8AyqO2EoGI8U+CW7v2Whx1v9f8='; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';" />
   <link rel="canonical" href="https://ferric.tech/" />
   <meta property="og:title" content="Ferric — SQLite Format 3, forged in safe Rust" />
@@ -16,6 +17,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://ferric.tech/" />
   <meta property="og:site_name" content="Ferric" />
+  <meta property="og:locale" content="en_GB" />
   <meta property="og:image" content="https://ferric.tech/assets/img/og-card.jpg" />
   <meta property="og:image:width" content="1344" />
   <meta property="og:image:height" content="756" />
@@ -24,6 +26,7 @@
   <meta name="twitter:title" content="Ferric — SQLite Format 3, forged in safe Rust" />
   <meta name="twitter:description" content="A clean-room SQLite Format 3 engine in safe Rust. Zero C FFI, zero third-party crates, 120,000 differential steps of parity against SQLite 3.54.1." />
   <meta name="twitter:image" content="https://ferric.tech/assets/img/og-card.jpg" />
+  <meta name="twitter:image:alt" content="ferric.tech — SQLite Format 3, forged in safe Rust." />
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
   <link rel="apple-touch-icon" href="assets/img/ferric-icon.jpg" />
   <script type="application/ld+json">
@@ -38,6 +41,8 @@
       "programmingLanguage": "Rust",
       "runtimePlatform": "Rust 2024 Edition (MSRV 1.89)",
       "softwareVersion": "0.7.0",
+      "isAccessibleForFree": true,
+      "sameAs": ["https://github.com/VesperAkshay/sqlite-rs"],
       "license": "https://opensource.org/licenses/MIT",
       "author": {
         "@type": "Person",
@@ -67,7 +72,7 @@
   <link rel="preload" href="assets/fonts/syne-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin />
 
-  <link rel="stylesheet" href="assets/css/site.2c6bb1f5.css" />
+  <link rel="stylesheet" href="assets/css/site.dfb6884b.css" />
   <noscript>
     <style>
       .core-fallback, .seal-fallback, .btree-fallback, .drum-fallback { display: block !important; }
@@ -91,7 +96,7 @@
         <rect x="1.5" y="1.5" width="31" height="31" stroke="var(--hairline-strong)" stroke-width="1.25" />
         <line x1="1.5" y1="24" x2="32.5" y2="24" stroke="var(--hairline-strong)" stroke-width="1" />
         <text x="5" y="18" font-family="'Syne', sans-serif" font-size="12.5" font-weight="800" fill="var(--ink)">Fe</text>
-        <text x="5" y="30" font-family="'IBM Plex Mono', monospace" font-size="6" font-weight="600" fill="var(--oxide)">v0.7.0</text>
+        <text x="5" y="30" font-family="'IBM Plex Mono', monospace" font-size="6" font-weight="600" fill="var(--oxide-text)">v0.7.0</text>
       </svg>
     </a>
 
@@ -169,7 +174,7 @@
           <div class="hero-figure">
             <div class="core-frame">
               <span class="fig-tag meta">FIG 00.A — FORGE CORE</span>
-              <canvas id="core-canvas" aria-label="Interactive 3D sculpture: a cast-iron hexagonal plinth carrying three stacked 4KB page plates, an orbiting WAL ring with brass commit bead, a floating oxide reticle, and an Fe-26 nameplate. Drag to orbit."></canvas>
+              <canvas id="core-canvas" role="img" aria-label="Interactive 3D sculpture: a cast-iron hexagonal plinth carrying three stacked 4KB page plates, an orbiting WAL ring with brass commit bead, a floating oxide reticle, and an Fe-26 nameplate. Drag to orbit."></canvas>
               <img class="core-fallback" src="assets/previews/forge_core.png" width="900" height="900" decoding="async" alt="Forge Core sculpture: three stacked page plates on a cast-iron hex plinth, ringed by a WAL ring." />
               <div class="core-legend" aria-hidden="true">
                 <span><i class="swatch swatch--bone"></i>4KB PAGE STACK</span>
@@ -208,8 +213,8 @@
             <li class="hero-beat">
               <span class="hero-beat-num meta">III</span>
               <div>
-                <strong>Every write journaled.</strong>
-                <span>Rollback journal and WAL, checksummed end to end.</span>
+                <strong>Writes are journaled.</strong>
+                <span>Rollback journal and checksummed WAL frames, recovered on open.</span>
               </div>
             </li>
             <li class="hero-beat">
@@ -270,23 +275,33 @@
 
       <div class="film-shell" id="film-shell">
         <div class="film-stage">
+          <!-- Native controls stay on until JS wires the custom player, so the
+               film still plays with JavaScript disabled or if the bundle fails. -->
           <video
             id="film-video"
             class="film-video"
-            preload="none"
+            preload="metadata"
             playsinline
+            controls
             poster="assets/img/og-card.jpg"
             aria-label="Ferric 80-second product briefing video covering the problem, 7-crate architecture, benchmark wins, honest bottlenecks, and v0.8.0 roadmap."
           >
             <source src="assets/video/ferric-master-film.mp4" type="video/mp4" />
+            Your browser cannot play this video inline.
+            <a href="assets/video/ferric-master-film.mp4">Open the MP4 directly</a>.
           </video>
 
           <button type="button" id="film-overlay-play" class="film-overlay-play" aria-label="Play Ferric product film">
             <span class="film-play-badge">
               <span class="film-play-tri" aria-hidden="true">▶</span>
-              <span class="meta">PLAY FILM · 01:20</span>
+              <span class="meta" id="film-overlay-label">PLAY FILM · 01:20</span>
             </span>
           </button>
+
+          <div class="film-status" id="film-status" role="status" aria-live="polite" hidden>
+            <span id="film-status-text"></span>
+            <button type="button" id="film-retry" class="film-btn" hidden>[RETRY]</button>
+          </div>
         </div>
 
         <div class="film-controls" aria-label="Video player controls">
@@ -298,6 +313,7 @@
           <span id="film-time" class="film-time meta" aria-live="off">00:00 / 01:20</span>
           <button type="button" id="film-mute" class="film-btn" aria-label="Mute audio" aria-pressed="false">[SOUND ON]</button>
           <button type="button" id="film-full" class="film-btn" aria-label="Toggle fullscreen">[FULL]</button>
+          <a class="film-btn film-open" href="assets/video/ferric-master-film.mp4" target="_blank" rel="noopener noreferrer" aria-label="Open the film MP4 in a new tab">[OPEN MP4 ↗]</a>
         </div>
       </div>
     </section>
@@ -317,7 +333,7 @@
             <strong class="f-grotesk">Ferric</strong> is a clean-room relational engine that reads and writes standard SQLite Format 3 files. <span class="f-serif italic oxide">No C FFI, no libsqlite3 behind a curtain,</span> no third-party crates.
           </p>
           <p class="spec-body">
-            The whole stack is Rust: page and record codec, B-tree pager, rollback journal, WAL, SQL parser, cost-based planner, streaming executor, and the CLI (currently <code>sqlite-rs</code> during the rename to Ferric). Cross-compile anywhere Rust targets without a C toolchain, audit every line under <code>#![forbid(unsafe_code)]</code>, and inspect standard <code>.db</code> files with any SQLite tool. <code>v0.7.0</code> is the current release; <code>main</code> is already <code>0.8.0-dev</code>. If you need a drop-in C library replacement today, read <a class="inline-link" href="#scope">Scope &amp; compatibility</a> first.
+            The whole stack is Rust: page and record codec, B-tree pager, rollback journal, WAL, SQL parser, cost-based planner, streaming executor, and the CLI (currently <code>sqlite-rs</code> during the rename to Ferric). Build it with Cargo alone — no C toolchain, no system SQLite — audit every line under <code>#![forbid(unsafe_code)]</code>, and inspect standard <code>.db</code> files with any SQLite tool. <code>v0.7.0</code> is the current release; <code>main</code> is already <code>0.8.0-dev</code>. If you need a drop-in C library replacement today, read <a class="inline-link" href="#scope">Scope &amp; compatibility</a> first.
           </p>
         </div>
 
@@ -340,7 +356,7 @@
             <span class="pillar-num meta">03</span>
             <div>
               <h3 class="pillar-title f-grotesk">Checked against the oracle</h3>
-              <p><code>sqlite-sim</code> runs deterministic SQL workloads against both engines in lockstep. 120,000 steps across 480 seeds finished with zero state divergence from SQLite 3.54.1, backed by fault injection and a ddmin trace shrinker.</p>
+              <p><code>sqlite-sim</code> runs deterministic SQL workloads against both engines in lockstep. 120,000 steps across 480 seeds finished with zero state divergence from SQLite 3.54.1, backed by fault injection and a trace shrinker.</p>
             </div>
           </article>
         </div>
@@ -360,7 +376,7 @@
       <div class="arch-grid">
         <div class="arch-visual">
           <figure class="btree-frame">
-            <canvas id="btree-canvas" aria-label="Animated 3D B-tree seek: a brass bead walks from the root page through a branch page to a leaf page while the active page glows oxide. The camera drifts slowly."></canvas>
+            <canvas id="btree-canvas" role="img" aria-label="Animated 3D B-tree seek: a brass bead walks from the root page through a branch page to a leaf page while the active page glows oxide. The camera drifts slowly."></canvas>
             <img class="btree-fallback" src="assets/previews/btree_rig.png" width="900" height="900" loading="lazy" decoding="async" alt="B-tree rig: one root page, three branch pages, and six leaf pages joined by brass guides on a cast-iron bed." />
             <figcaption class="meta">FIG 02.A — B-TREE PAGE HIERARCHY</figcaption>
           </figure>
@@ -418,14 +434,14 @@
           <div class="rack-row">
             <article class="crate crate--core">
               <div class="crate-top"><code class="crate-name">sqlite-core</code><span class="crate-tag">ENGINE</span></div>
-              <p class="crate-role">SQL lexer / parser, catalog and <code>sqlite_stat1</code> loader, logical and cost-based DP planner, <code>PreparedStatement</code>, streaming executor, transactions, and the sealed public Rust API.</p>
+              <p class="crate-role">SQL lexer / parser, catalog and <code>sqlite_stat1</code> loader, logical and cost-based DP planner, <code>PreparedStatement</code>, streaming executor, transactions, and the public Rust API (internals not yet fully sealed).</p>
             </article>
           </div>
           <div class="crate-link meta" aria-hidden="true">↓ builds on</div>
           <div class="rack-row rack-row--trio">
             <article class="crate">
               <div class="crate-top"><code class="crate-name">sqlite-pager</code></div>
-              <p class="crate-role"><code>O(1)</code> LRU <code>PageCache</code>, RAII <code>Page</code> / <code>PageMut</code> pin guards, <code>max_dirty_pages</code> (4,096), <code>PatchRanges</code> statement undo, atomic <code>execute_mutations</code>.</p>
+              <p class="crate-role"><code>O(1)</code> LRU <code>PageCache</code>, RAII <code>Page</code> / <code>PageMut</code> pin guards, <code>max_dirty_pages</code> (4,096-page floor), <code>PatchRanges</code> statement undo, atomic <code>execute_mutations</code>.</p>
             </article>
             <article class="crate">
               <div class="crate-top"><code class="crate-name">sqlite-journal</code></div>
@@ -446,7 +462,7 @@
           <div class="rack-row rack-row--sim">
             <article class="crate crate--sim">
               <div class="crate-top"><code class="crate-name">sqlite-sim</code><span class="crate-tag crate-tag--patina">VERIFICATION OVERLAY</span></div>
-              <p class="crate-role">Deterministic SQL workload generator, SQLite 3.54.1 differential oracle, ddmin trace shrinker, crash and <code>TransientIo</code> fault-injection simulator. Not linked into the CLI binary; it checks every layer above.</p>
+              <p class="crate-role">Deterministic SQL workload generator, SQLite 3.54.1 differential oracle, trace shrinker, crash and <code>TransientIo</code> fault-injection simulator. Not linked into the CLI binary; it checks every layer above.</p>
             </article>
           </div>
         </div>
@@ -454,7 +470,7 @@
 
       <div class="engine-facts" aria-label="Engine constants">
         <div class="engine-fact"><strong>4,096 B</strong><span class="meta">DEFAULT PAGE SIZE · FORMAT 3</span></div>
-        <div class="engine-fact"><strong>4,096</strong><span class="meta">MAX DIRTY PAGES PER TRANSACTION</span></div>
+        <div class="engine-fact"><strong>4,096+</strong><span class="meta">DIRTY-PAGE CACHE FLOOR</span></div>
         <div class="engine-fact"><strong>O(1)</strong><span class="meta">LRU PAGE-CACHE EVICTION</span></div>
         <div class="engine-fact"><strong>1.89</strong><span class="meta">MSRV · RUST 2024 · STD ONLY</span></div>
       </div>
@@ -467,18 +483,18 @@
       <header class="plate-head">
         <div class="plate-kicker meta"><span class="oxide">INTERLUDE / THE PROMISE</span><span>JOURNAL, WAL &amp; RECOVERY</span></div>
         <h2 class="plate-title f-grotesk" id="durability-title">Journal first. <span class="f-serif italic">Answer later.</span></h2>
-        <p class="plate-intro">A write is not real until it is recoverable. The drum below is the WAL: frames turn past the read head, and a checkpoint commits the hot page back into the database.</p>
+        <p class="plate-intro">A write is not real until recovery can replay or roll it back. The drum below is the WAL: frames turn past the read head, and a checkpoint commits the hot page back into the database.</p>
       </header>
 
       <div class="durability-grid">
         <figure class="drum-frame">
-          <canvas id="drum-canvas" aria-label="Animated 3D WAL drum: a cast-iron cylinder ringed with alternating oxide and bone journal frames, a brass read head, a checkpoint hoop, and a hot commit bead circling overhead."></canvas>
+          <canvas id="drum-canvas" role="img" aria-label="Animated 3D WAL drum: a cast-iron cylinder ringed with alternating oxide and bone journal frames, a brass read head, a checkpoint hoop, and a hot commit bead circling overhead."></canvas>
           <img class="drum-fallback" src="assets/previews/wal_drum.png" width="900" height="900" loading="lazy" decoding="async" alt="WAL drum: a cast-iron cylinder ringed with journal frames on a plinth, under a brass read head." />
           <figcaption class="meta">FIG 02.B — WRITE-AHEAD LOG CYCLE</figcaption>
         </figure>
 
         <div class="durability-copy">
-          <p class="durability-lead f-serif">The journal is the promise: <em>if the process dies, the next one can still finish the write.</em></p>
+          <p class="durability-lead f-serif">The journal is the promise: <em>if the process dies, the next open replays or rolls back to the last committed state.</em></p>
           <ol class="promise-steps">
             <li class="promise-step">
               <span class="meta oxide">01 / JOURNAL</span>
@@ -542,7 +558,7 @@
           </div>
 
           <figure class="seal-frame">
-            <canvas id="seal-canvas" aria-label="3D parity seal: three gimballed rings — iron, oxide, brass — rotating around a bone-white zero."></canvas>
+            <canvas id="seal-canvas" role="img" aria-label="3D parity seal: three gimballed rings — iron, oxide, brass — rotating around a bone-white zero."></canvas>
             <svg class="seal-fallback" viewBox="0 0 220 220" role="img" aria-label="Parity seal: three interlocking rings around a zero">
               <ellipse cx="110" cy="110" rx="86" ry="40" fill="none" stroke="#35312c" stroke-width="7" transform="rotate(32 110 110)" />
               <ellipse cx="110" cy="110" rx="86" ry="40" fill="none" stroke="#E0562D" stroke-width="7" transform="rotate(-38 110 110)" />
@@ -725,25 +741,22 @@ sqlite-core = { git = "https://github.com/VesperAkshay/sqlite-rs", tag = "v0.7.0
                 <span class="meta">02 · SRC/MAIN.RS — FROM <code>crates/sqlite-core/examples/api_quickstart.rs</code></span>
                 <button type="button" class="copy-btn" data-copy-target="#code-rust-2" aria-label="Copy Rust API example"><span data-copy-label>COPY</span></button>
               </div>
-<pre><code id="code-rust-2">use sqlite_core::{OpenOptions, PageSize, params};
+<pre><code id="code-rust-2">use sqlite_core::{Database, params};
 
 fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
-    let mut db = OpenOptions::new()
-        .page_size(PageSize::new(4096)?)
-        .max_operator_memory(Some(16 * 1024 * 1024))
-        .open_in_memory()?;
+    let mut db = Database::open_in_memory()?;
 
     db.execute(
         "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL, score INTEGER CHECK (score &gt;= 0));",
     )?;
 
     db.transaction(|tx| {
-        let sp = tx.savepoint("seed")?;
-        tx.execute_params(
+        let mut sp = tx.savepoint("seed")?;
+        sp.execute_params(
             "INSERT INTO users (name, score) VALUES (?, ?);",
             params!["Akshay", 98_i64],
         )?;
-        tx.execute_params(
+        sp.execute_params(
             "INSERT INTO users (name, score) VALUES (?, ?);",
             params!["Vesper", 100_i64],
         )?;
@@ -794,7 +807,7 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
 
       <div class="scope-callout">
         <p class="scope-callout-lead f-serif">Format-compatible is not the same as <em>drop-in</em>.</p>
-        <p>Ferric targets SQLite’s on-disk Format 3 files, rollback-journal, and <code>-wal</code> protocol. It does not expose SQLite’s C API and is not a drop-in replacement for upstream <code>libsqlite3</code>. The details live in <a class="inline-link" href="https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/compatibility-matrix.md" target="_blank" rel="noopener noreferrer">docs/compatibility-matrix.md ↗</a>.</p>
+        <p>Ferric targets SQLite’s on-disk Format 3 files, rollback-journal, and <code>-wal</code> protocol. It does not expose SQLite’s C API and is not a drop-in replacement for upstream <code>libsqlite3</code>. The summary below is the current scope; the linked <a class="inline-link" href="https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/compatibility-matrix.md" target="_blank" rel="noopener noreferrer">docs/compatibility-matrix.md ↗</a> is being updated and may lag it.</p>
       </div>
 
       <div class="scope-grid">
@@ -803,7 +816,7 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
           <ul class="scope-list scope-list--yes">
             <li>Format 3 <code>.db</code> files, <code>DELETE</code> journals, and <code>-wal</code> files</li>
             <li><code>sqlite_schema</code> and <code>sqlite_stat1</code>; <code>PRAGMA integrity_check</code>; <code>VACUUM</code></li>
-            <li>Live multi-process access between Ferric processes in DELETE and WAL modes</li>
+            <li>Live multi-process access between Ferric processes in WAL mode</li>
             <li>Window functions, CTEs, triggers, <code>STRICT</code> tables, generated columns, expression and partial indexes</li>
             <li>Prepared statements, nested savepoints, <code>RETURNING</code>, <code>UPSERT</code>, <code>FOREIGN KEY</code> enforcement</li>
           </ul>
@@ -815,6 +828,8 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
             <li><code>WITHOUT ROWID</code> tables <span class="scope-when">planned for v0.8.0</span></li>
             <li><code>INSTEAD OF</code> view triggers</li>
             <li><code>VACUUM INTO</code></li>
+            <li><code>AUTOINCREMENT</code> semantics (keyword accepted; IDs can be reused)</li>
+            <li>Concurrent writers in <code>DELETE</code> journal mode — serialise writers, or use WAL</li>
             <li>SQLite C API and loadable extensions</li>
             <li>Live concurrent access mixed with upstream <code>sqlite3</code> processes</li>
           </ul>
@@ -829,8 +844,13 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
             <tbody>
               <tr>
                 <td><code>Ferric ↔ Ferric</code></td>
-                <td>DELETE / WAL</td>
+                <td>WAL</td>
                 <td>Live concurrent access. Whole-file locks plus a <code>&lt;db&gt;-wal-lck</code> sidecar, implemented with <code>std</code> only.</td>
+              </tr>
+              <tr>
+                <td><code>Ferric ↔ Ferric</code></td>
+                <td>DELETE</td>
+                <td>Known gap: concurrent writers can lose a committed update. Serialise writers in DELETE mode, or use WAL.</td>
               </tr>
               <tr>
                 <td><code>Ferric ↔ upstream sqlite3</code></td>
@@ -881,7 +901,7 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
             <ul class="timeline-list">
               <li>Window functions (<code>OVER</code>, named <code>WINDOW</code>, <code>ROWS</code>/<code>RANGE</code>/<code>GROUPS</code>, <code>EXCLUDE</code>), <code>UPDATE ... FROM</code>, aggregate <code>FILTER</code>, <code>NULLS FIRST/LAST</code></li>
               <li><code>STRICT</code> tables, <code>VIRTUAL</code>/<code>STORED</code> generated columns, expression indexes, triggers with <code>RAISE(...)</code> and <code>PRAGMA recursive_triggers</code></li>
-              <li><code>INTEGER PRIMARY KEY AUTOINCREMENT</code> Format 3 fix, multi-way overflow leaf splits</li>
+              <li>Multi-way overflow leaf splits (<code>AUTOINCREMENT</code> semantics remain a known gap)</li>
               <li>120,000-step differential parity against SQLite 3.54.1</li>
             </ul>
           </div>
@@ -897,7 +917,7 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
             <ul class="timeline-list">
               <li>Modularised <code>executor</code>, <code>pager</code>, and <code>transaction</code>; <code>O(1)</code> LRU <code>PageCache</code>; transactions spanning more than 64 dirty pages</li>
               <li>Nested <code>SAVEPOINT</code> with RAII <code>Savepoint</code>, <code>OR IGNORE</code>/<code>REPLACE</code>, <code>RETURNING</code>, <code>CREATE</code>/<code>DROP VIEW</code></li>
-              <li><code>FOREIGN KEY</code> enforcement, partial indexes, DP join optimiser, <code>max_operator_memory</code>, sealed public API</li>
+              <li><code>FOREIGN KEY</code> enforcement, partial indexes, DP join optimiser, <code>max_operator_memory</code>, public Rust API</li>
             </ul>
           </div>
         </li>
@@ -937,7 +957,7 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
         <a class="doc-card" href="https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/compatibility-matrix.md" target="_blank" rel="noopener noreferrer">
           <div class="doc-top"><span class="meta">02</span><span class="meta doc-open">OPEN ↗</span></div>
           <h3 class="doc-title f-mono">docs/compatibility-matrix.md</h3>
-          <p>SQL dialect coverage and intentional differences from C SQLite.</p>
+          <p>SQL dialect coverage and intentional differences from C SQLite. Being updated — may lag the scope summary above.</p>
         </a>
         <a class="doc-card" href="https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/storage-format.md" target="_blank" rel="noopener noreferrer">
           <div class="doc-top"><span class="meta">03</span><span class="meta doc-open">OPEN ↗</span></div>
@@ -1014,6 +1034,6 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
 
   <!-- Embedded 3D geometry + bundled runtime -->
   <script defer src="assets/js/models.fd81bf55.js"></script>
-  <script defer src="assets/js/app.47d29a7b.js"></script>
+  <script defer src="assets/js/app.a4ac02b4.js"></script>
 </body>
 </html>

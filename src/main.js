@@ -51,8 +51,8 @@ const FLOWS = {
     steps: [
       ['01', 'Begin', 'A transaction — implicit or explicit — opens against the pager. Nested SAVEPOINTs are RAII-scoped and unwind in reverse order.'],
       ['02', 'Mutate pinned pages', 'The executor writes through PageMut guards. Before-images are tracked as byte-exact PatchRanges so a failed statement can be rolled back without copying the whole file.'],
-      ['03', 'Buffer dirty pages', 'Up to max_dirty_pages (4,096) pages are held dirty. execute_mutations applies the statement’s writes atomically to the cache.'],
-      ['04', 'Commit durably', 'DELETE mode writes a rollback journal before touching the database. WAL mode appends checksummed frames. Either way, dirty pages stay bounded and recoverable.'],
+      ['03', 'Buffer dirty pages', 'Dirty pages are held in the pager cache (max_dirty_pages floor: 4,096). execute_mutations applies the statement’s writes atomically to the cache.'],
+      ['04', 'Commit through the journal', 'DELETE mode writes a rollback journal before touching the database. WAL mode appends checksummed frames. Recovery on open replays or rolls back to the last committed state.'],
     ],
     note: 'OR IGNORE / OR REPLACE, UPSERT, and RETURNING all run through the same mutation path.',
   },
@@ -72,7 +72,7 @@ const FLOWS = {
       ['01', 'Detect on open', 'A hot rollback journal or a non-empty -wal file is noticed when the database is opened — no manual repair step.'],
       ['02', 'Rollback journal', 'Original page images from the journal are restored before the database file is trusted again.'],
       ['03', 'Replay the WAL', 'Frames are validated frame-by-frame from the last valid cumulative checksum chain; a torn or corrupt tail is discarded.'],
-      ['04', 'Return to committed state', 'Uncommitted work disappears; every committed transaction survives. The same paths are exercised by crash and TransientIo fault injection.'],
+      ['04', 'Return to committed state', 'Uncommitted work is rolled back; committed transactions are recovered. The same paths are exercised by crash and TransientIo fault injection.'],
     ],
     note: 'Verified by 3,204 CLI fault cases, 16/16 sim_ci tests, and 6/6 fault_exhaustive tests (live_unusable = 0).',
   },
@@ -94,13 +94,13 @@ const CAPABILITIES = [
     summary: 'A pager that pins pages safely and can undo a single statement byte-for-byte.',
     details: [
       'O(1) LRU PageCache with RAII Page / PageMut pin guards',
-      'max_dirty_pages cap (4,096) keeps dirty memory bounded',
+      'max_dirty_pages floor (4,096) keeps the dirty-page cache bounded',
       'PatchRanges statement undo — rollback touches only changed byte ranges',
       'Atomic execute_mutations and a max_operator_memory budget',
     ],
   },
   {
-    id: '03', cat: 'durability', title: 'ACID transactions & savepoints', status: 'SHIPPED', kind: 'ok',
+    id: '03', cat: 'durability', title: 'Transactions & savepoints', status: 'SHIPPED', kind: 'ok',
     summary: 'Rollback journals, nested savepoints, and hot-journal recovery in DELETE mode.',
     details: [
       'SQLite Format 3 rollback journals (DELETE journal mode)',
@@ -116,7 +116,7 @@ const CAPABILITIES = [
       '-wal frames with little-endian and big-endian cumulative checksums',
       'WalIndex MVCC snapshots; a persistent WAL handle removes per-commit reopens',
       'PRAGMA wal_checkpoint(TRUNCATE)',
-      'Live multi-process access for Ferric ↔ Ferric in DELETE and WAL modes',
+      'Live multi-process access for Ferric ↔ Ferric in WAL mode (DELETE-mode concurrent writers are a known gap — serialise writers)',
     ],
   },
   {
@@ -128,7 +128,7 @@ const CAPABILITIES = [
       'CTEs, subqueries, compound SELECT, UPSERT, FOREIGN KEY enforcement, views',
       'STRICT tables, VIRTUAL / STORED generated columns, expression and partial indexes',
       'CREATE / DROP TRIGGER with OLD.* / NEW.*, WHEN, RAISE(…), PRAGMA recursive_triggers',
-      'INTEGER PRIMARY KEY AUTOINCREMENT and VACUUM',
+      'INTEGER PRIMARY KEY and VACUUM (AUTOINCREMENT semantics are a known gap)',
     ],
   },
   {
@@ -146,7 +146,7 @@ const CAPABILITIES = [
     summary: 'A deterministic differential oracle and fault injector — not a smoke test.',
     details: [
       'sqlite-sim generates deterministic SQL workloads and runs them in lockstep against SQLite 3.54.1',
-      'ddmin trace shrinker for minimising any divergence',
+      'Trace shrinker for minimising any divergence',
       'Crash and TransientIo fault injection',
       '120,000 / 120,000 steps across 480 / 480 seeds; 3,204 CLI fault cases; 16 / 16 sim_ci; 6 / 6 fault_exhaustive',
     ],
@@ -168,6 +168,8 @@ const CAPABILITIES = [
       'WITHOUT ROWID tables — slated for v0.8.0',
       'INSTEAD OF view triggers',
       'VACUUM INTO',
+      'AUTOINCREMENT semantics (keyword accepted; IDs can be reused)',
+      'Concurrent writers in DELETE journal mode (use WAL, or serialise writers)',
       'SQLite C API and loadable extensions',
       'Mixing live Ferric processes with upstream sqlite3 processes (quiesce first — see Scope)',
     ],
@@ -785,70 +787,275 @@ function wireFilmPlayer() {
   const shell = $('#film-shell');
   const video = $('#film-video');
   const overlayBtn = $('#film-overlay-play');
+  const overlayLabel = $('#film-overlay-label');
   const playBtn = $('#film-play');
   const muteBtn = $('#film-mute');
   const fullBtn = $('#film-full');
   const scrub = $('#film-scrub');
   const timeEl = $('#film-time');
+  const statusEl = $('#film-status');
+  const statusText = $('#film-status-text');
+  const retryBtn = $('#film-retry');
   const chapterBtns = $$('#film-chapters [data-seek]');
   if (!shell || !video || !playBtn || !scrub || !timeEl) return;
 
+  // Custom controls are live: drop the native ones and reveal the overlay.
+  // (Until this runs, the markup's native controls keep the film playable.)
+  video.removeAttribute('controls');
+  shell.classList.add('js-ready');
+
+  const FALLBACK_DURATION = 80;
   const fmt = (sec) => {
     const s = Math.max(0, Math.floor(sec || 0));
     const m = Math.floor(s / 60);
     return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
   };
+  const duration = () => (
+    Number.isFinite(video.duration) && video.duration > 0 ? video.duration : FALLBACK_DURATION
+  );
+  const hasMetadata = () => video.readyState >= 1; // HAVE_METADATA
 
-  const syncPlayState = () => {
-    const playing = !video.paused && !video.ended;
-    shell.classList.toggle('is-playing', playing);
-    playBtn.textContent = playing ? '[PAUSE]' : '[PLAY]';
-    playBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
-    playBtn.setAttribute('aria-label', playing ? 'Pause video' : 'Play video');
-  };
+  // Player intent vs. reality. `wantPlay` is what the user asked for;
+  // `isPlaying` is only set by the media element's own `playing` event, so
+  // the button never reads [PAUSE] and the poster/overlay never lifts until
+  // frames are actually moving.
+  let wantPlay = false;
+  let isPlaying = false;
+  let pendingSeek = null; // seconds, applied once metadata is available
+  let scrubbing = false;
+  let loadWatchdog = 0;
 
-  const togglePlay = () => {
-    if (video.paused || video.ended) {
-      video.play().catch(() => {});
-    } else {
-      video.pause();
+  function showStatus(message, { retry = false } = {}) {
+    if (!statusEl || !statusText) return;
+    statusText.textContent = message;
+    if (retryBtn) retryBtn.hidden = !retry;
+    statusEl.hidden = !message;
+  }
+  function clearStatus() { showStatus(''); }
+
+  function syncUi() {
+    shell.classList.toggle('is-playing', isPlaying);
+    playBtn.textContent = isPlaying ? '[PAUSE]' : '[PLAY]';
+    playBtn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+    playBtn.setAttribute('aria-label', isPlaying ? 'Pause video' : 'Play video');
+    if (overlayLabel && !shell.classList.contains('has-error')) {
+      overlayLabel.textContent = wantPlay && !isPlaying ? 'LOADING FILM…' : 'PLAY FILM · 01:20';
     }
-  };
+  }
+
+  function setLoading(loading) {
+    shell.classList.toggle('is-loading', loading);
+    if (loading) showStatus('Loading film…');
+    else if (!shell.classList.contains('has-error')) clearStatus();
+    syncUi();
+  }
+
+  function fail(message) {
+    wantPlay = false;
+    isPlaying = false;
+    shell.classList.add('has-error');
+    shell.classList.remove('is-loading');
+    window.clearTimeout(loadWatchdog);
+    if (overlayLabel) overlayLabel.textContent = 'RETRY FILM · 01:20';
+    showStatus(message, { retry: true });
+    syncUi();
+  }
+
+  function armWatchdog() {
+    window.clearTimeout(loadWatchdog);
+    // If nothing has started after a generous window, say so instead of
+    // sitting on a black frame with a [PAUSE] label. Slow networks still
+    // get the retry/open-MP4 paths; a late `playing` event clears this.
+    loadWatchdog = window.setTimeout(() => {
+      if (wantPlay && !isPlaying) {
+        showStatus('The film is taking a long time to start. Check your connection, retry, or open the MP4 directly.', { retry: true });
+      }
+    }, 15000);
+  }
+
+  function requestPlay() {
+    wantPlay = true;
+    shell.classList.remove('has-error');
+    if (video.ended) {
+      if (hasMetadata()) video.currentTime = 0;
+      else pendingSeek = 0;
+    }
+    if (video.readyState < 3) setLoading(true); // below HAVE_FUTURE_DATA
+    armWatchdog();
+    syncUi();
+    let attempt;
+    try {
+      attempt = video.play();
+    } catch (err) {
+      fail('Playback could not start in this browser. Retry, or open the MP4 directly.');
+      return;
+    }
+    if (attempt && typeof attempt.catch === 'function') {
+      attempt.catch((err) => {
+        // A pause()/load() racing this play() rejects with AbortError;
+        // that is our own state change, not a failure to report.
+        if (err && err.name === 'AbortError' && !wantPlay) return;
+        if (err && err.name === 'NotAllowedError') {
+          fail('Playback was blocked by the browser. Tap play again, or open the MP4 directly.');
+        } else if (err && err.name === 'NotSupportedError') {
+          fail('This browser could not load the film file. Open the MP4 directly instead.');
+        } else {
+          fail('Playback could not start. Retry, or open the MP4 directly.');
+        }
+      });
+    }
+  }
+
+  function pausePlayback() {
+    wantPlay = false;
+    pendingSeek = null;
+    window.clearTimeout(loadWatchdog);
+    video.pause();
+    setLoading(false);
+    syncUi();
+  }
+
+  function togglePlay() {
+    if (isPlaying || (wantPlay && !video.paused)) pausePlayback();
+    else requestPlay();
+  }
+
+  // Seeking before metadata loads is unreliable on mobile browsers (the
+  // seek is dropped or lands on a black frame), so queue the target and
+  // apply it on loadedmetadata, then start playback from there.
+  function seekTo(seconds, { play = true } = {}) {
+    const target = Math.max(0, Math.min(seconds, duration()));
+    if (!hasMetadata()) {
+      pendingSeek = target;
+      if (play) {
+        wantPlay = true;
+        setLoading(true);
+        armWatchdog();
+        syncUi();
+      }
+      // preload="metadata" should already be fetching; nudge stalled loads.
+      if (video.networkState === 0) video.load(); // NETWORK_EMPTY
+      return;
+    }
+    try { video.currentTime = target; } catch (err) { /* seek races are non-fatal */ }
+    if (play) requestPlay();
+    updateProgress();
+  }
 
   if (overlayBtn) overlayBtn.addEventListener('click', togglePlay);
   video.addEventListener('click', togglePlay);
   playBtn.addEventListener('click', togglePlay);
-  video.addEventListener('play', syncPlayState);
-  video.addEventListener('pause', syncPlayState);
-  video.addEventListener('ended', syncPlayState);
+  if (retryBtn) {
+    retryBtn.addEventListener('click', () => {
+      const resumeAt = pendingSeek !== null ? pendingSeek : (video.currentTime || 0);
+      shell.classList.remove('has-error');
+      clearStatus();
+      // A fresh load() clears a wedged network/decoder state; the seek is
+      // re-applied on loadedmetadata before playback resumes.
+      pendingSeek = resumeAt > 0.25 ? resumeAt : null;
+      video.load();
+      requestPlay();
+    });
+  }
 
-  const updateProgress = () => {
-    const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 80;
-    const cur = video.currentTime || 0;
-    scrub.value = String(Math.round((cur / dur) * 1000));
+  video.addEventListener('loadedmetadata', () => {
+    updateProgress();
+    if (pendingSeek !== null) {
+      const target = pendingSeek;
+      pendingSeek = null;
+      try { video.currentTime = target; } catch (err) { /* non-fatal */ }
+      if (wantPlay) requestPlay();
+    } else if (wantPlay && video.paused) {
+      requestPlay();
+    }
+  });
+  video.addEventListener('canplay', () => {
+    if (!isPlaying) setLoading(false);
+  });
+  video.addEventListener('playing', () => {
+    isPlaying = true;
+    wantPlay = true;
+    shell.classList.remove('has-error');
+    window.clearTimeout(loadWatchdog);
+    setLoading(false);
+    syncUi();
+  });
+  video.addEventListener('waiting', () => {
+    // Buffering mid-playback: frames are not moving, so drop [PAUSE] and
+    // bring the overlay/status back rather than freezing on a black frame.
+    isPlaying = false;
+    if (wantPlay) { setLoading(true); armWatchdog(); }
+    syncUi();
+  });
+  video.addEventListener('stalled', () => {
+    if (wantPlay && !isPlaying) {
+      showStatus('The film stream stalled. Waiting for data — or open the MP4 directly.', { retry: true });
+    }
+  });
+  video.addEventListener('pause', () => {
+    isPlaying = false;
+    if (!pendingSeek) wantPlay = false;
+    window.clearTimeout(loadWatchdog);
+    setLoading(false);
+    syncUi();
+  });
+  video.addEventListener('ended', () => {
+    isPlaying = false;
+    wantPlay = false;
+    window.clearTimeout(loadWatchdog);
+    setLoading(false);
+    syncUi();
+    updateProgress();
+  });
+  const onMediaError = () => {
+    const code = video.error ? video.error.code : 0;
+    if (code === 4) fail('This browser cannot decode the film. Open the MP4 directly instead.');
+    else if (code === 2) fail('The film could not be downloaded. Check your connection and retry, or open the MP4 directly.');
+    else fail('The film failed to load. Retry, or open the MP4 directly.');
+  };
+  video.addEventListener('error', onMediaError);
+  const sourceEl = video.querySelector('source');
+  if (sourceEl) sourceEl.addEventListener('error', onMediaError);
+
+  function updateProgress() {
+    const dur = duration();
+    const cur = pendingSeek !== null ? pendingSeek : (video.currentTime || 0);
+    if (!scrubbing) scrub.value = String(Math.round((cur / dur) * 1000));
     timeEl.textContent = `${fmt(cur)} / ${fmt(dur)}`;
+    scrub.setAttribute('aria-valuetext', `${fmt(cur)} of ${fmt(dur)}`);
     if (chapterBtns.length) {
       let activeIdx = 0;
       chapterBtns.forEach((b, idx) => {
         if (cur >= Number(b.dataset.seek || 0) - 0.15) activeIdx = idx;
       });
-      chapterBtns.forEach((b, idx) => b.classList.toggle('is-active', idx === activeIdx));
+      chapterBtns.forEach((b, idx) => {
+        const on = idx === activeIdx;
+        b.classList.toggle('is-active', on);
+        if (on) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
+      });
     }
-  };
+  }
 
   video.addEventListener('timeupdate', updateProgress);
-  video.addEventListener('loadedmetadata', updateProgress);
+  video.addEventListener('seeked', updateProgress);
+  video.addEventListener('durationchange', updateProgress);
 
   scrub.addEventListener('input', () => {
-    const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 80;
-    video.currentTime = (Number(scrub.value) / 1000) * dur;
+    scrubbing = true;
+    const target = (Number(scrub.value) / 1000) * duration();
+    timeEl.textContent = `${fmt(target)} / ${fmt(duration())}`;
+    scrub.setAttribute('aria-valuetext', `${fmt(target)} of ${fmt(duration())}`);
+  });
+  scrub.addEventListener('change', () => {
+    scrubbing = false;
+    const target = (Number(scrub.value) / 1000) * duration();
+    seekTo(target, { play: wantPlay || isPlaying });
   });
 
   chapterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const t = Number(btn.dataset.seek || 0);
-      video.currentTime = t;
-      video.play().catch(() => {});
+      seekTo(Number(btn.dataset.seek || 0), { play: true });
       updateProgress();
     });
   });
@@ -858,6 +1065,7 @@ function wireFilmPlayer() {
       video.muted = !video.muted;
       muteBtn.textContent = video.muted ? '[MUTED]' : '[SOUND ON]';
       muteBtn.setAttribute('aria-pressed', video.muted ? 'true' : 'false');
+      muteBtn.setAttribute('aria-label', video.muted ? 'Unmute audio' : 'Mute audio');
     });
   }
 
@@ -866,10 +1074,18 @@ function wireFilmPlayer() {
       if (document.fullscreenElement) {
         document.exitFullscreen().catch(() => {});
       } else if (shell.requestFullscreen) {
-        shell.requestFullscreen().catch(() => {});
+        shell.requestFullscreen().catch(() => {
+          // iPhone Safari has no element fullscreen; use the video's own.
+          if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+        });
+      } else if (video.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
       }
     });
   }
+
+  syncUi();
+  updateProgress();
 }
 
 /* ----------------------------------------------------------------------------

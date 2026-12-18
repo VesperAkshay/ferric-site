@@ -63,6 +63,8 @@ const MIME = {
   '.woff2': 'font/woff2',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
+  '.mp4': 'video/mp4',
+  '.xml': 'application/xml',
   '.md': 'text/plain; charset=utf-8',
 };
 
@@ -101,9 +103,33 @@ const server = http.createServer((req, res) => {
       .replace('</body>', `${RELOAD_SNIPPET}\n</body>`);
     body = Buffer.from(devHtml);
   }
+  // Range support so <video> seeking works locally exactly as it does
+  // behind Cloudflare in production (no range = stalled/black player).
+  const range = req.headers.range && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+  if (range && (range[1] || range[2])) {
+    const size = body.length;
+    let start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+    let end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+    if (start > end || start >= size) {
+      res.writeHead(416, { 'Content-Range': `bytes */${size}` }).end();
+      return;
+    }
+    res.writeHead(206, {
+      'Content-Type': MIME[ext] || 'application/octet-stream',
+      'Cache-Control': 'no-store',
+      'Accept-Ranges': 'bytes',
+      'Content-Range': `bytes ${start}-${end}/${size}`,
+      'Content-Length': end - start + 1,
+    });
+    res.end(body.subarray(start, end + 1));
+    return;
+  }
+
   res.writeHead(200, {
     'Content-Type': MIME[ext] || 'application/octet-stream',
     'Cache-Control': 'no-store',
+    'Accept-Ranges': 'bytes',
+    'Content-Length': body.length,
   });
   res.end(body);
 });

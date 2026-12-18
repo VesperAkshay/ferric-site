@@ -19,11 +19,11 @@
 
 - `sqlite-cli`: CLI shell and batch SQL runner (`--mode`, `--readonly`, `--stats`, dot commands).
 - `sqlite-core`: SQL lexer/parser, catalog, cost-based DP join planner, `PreparedStatement`, streaming executor, transactions, and public Rust API.
-- `sqlite-pager`: `O(1)` LRU `PageCache`, RAII `Page`/`PageMut` pins, `PatchRanges` statement undo, `max_dirty_pages` (4,096).
+- `sqlite-pager`: `O(1)` LRU `PageCache`, RAII `Page`/`PageMut` pins, `PatchRanges` statement undo, `max_dirty_pages` (4,096-page floor).
 - `sqlite-journal`: Rollback journal and Format 3 `-wal` codec, cumulative checksums, `FileWalStore`, `WalIndex`, hot-journal & WAL recovery.
 - `sqlite-storage`: `DatabaseFile`, `MemoryPageStore`, 5-state lock matrix, `busy_timeout`.
 - `sqlite-types`: Format 3 headers, B-tree page/cell encoding, overflow chains, varints, records, collations (`BINARY`, `NOCASE`, `RTRIM`).
-- `sqlite-sim`: Deterministic SQL workload generator, SQLite 3.54.1 differential oracle, ddmin trace shrinker, fault-injection simulator.
+- `sqlite-sim`: Deterministic SQL workload generator, SQLite 3.54.1 differential oracle, trace shrinker, fault-injection simulator.
 
 ## Quick Start
 
@@ -46,13 +46,13 @@ sqlite-core = { git = "https://github.com/VesperAkshay/sqlite-rs", tag = "v0.7.0
 ## Scope & Caveats
 
 - Not a drop-in `libsqlite3` C API replacement; targets SQLite's on-disk Format 3, rollback-journal, and `-wal` protocols.
-- Supports live multi-process concurrency between Ferric processes; do not mix live Ferric processes with upstream `sqlite3` processes on the same database without quiescing first.
-- Not yet implemented: `WITHOUT ROWID` tables (planned for v0.8.0), `INSTEAD OF` view triggers, `VACUUM INTO`, C API, loadable extensions.
+- Supports live multi-process concurrency between Ferric processes in WAL mode. Known gap: concurrent writers in DELETE journal mode can lose a committed update — serialise writers in DELETE mode, or use WAL. Do not mix live Ferric processes with upstream `sqlite3` processes on the same database without quiescing first.
+- Not yet implemented: `WITHOUT ROWID` tables (planned for v0.8.0), `INSTEAD OF` view triggers, `VACUUM INTO`, `AUTOINCREMENT` semantics (keyword accepted; IDs can be reused), C API, loadable extensions.
 
 ## Documentation
 
 - [Architecture](https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/architecture.md)
-- [Compatibility Matrix](https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/compatibility-matrix.md)
+- [Compatibility Matrix](https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/compatibility-matrix.md) (being updated; may lag the scope summary on ferric.tech)
 - [Storage Format](https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/storage-format.md)
 - [CLI Reference](https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/cli-reference.md)
 - [Benchmarks](https://github.com/VesperAkshay/sqlite-rs/blob/main/benchmarks/README.md)
