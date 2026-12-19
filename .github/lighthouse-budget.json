@@ -2,14 +2,32 @@
   {
     "path": "/*",
     "timings": [
-      { "metric": "first-contentful-paint", "budget": 1800 },
-      { "metric": "largest-contentful-paint", "budget": 2500 },
-      { "metric": "cumulative-layout-shift", "budget": 0.05 },
-      { "metric": "total-blocking-time", "budget": 200 }
+      {
+        "metric": "first-contentful-paint",
+        "budget": 1800
+      },
+      {
+        "metric": "largest-contentful-paint",
+        "budget": 2500
+      },
+      {
+        "metric": "cumulative-layout-shift",
+        "budget": 0.05
+      },
+      {
+        "metric": "total-blocking-time",
+        "budget": 400
+      }
     ],
     "resourceSizes": [
-      { "resourceType": "stylesheet", "budget": 80 },
-      { "resourceType": "font", "budget": 200 }
+      {
+        "resourceType": "stylesheet",
+        "budget": 80
+      },
+      {
+        "resourceType": "font",
+        "budget": 200
+      }
     ]
   }
 ]

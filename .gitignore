@@ -14,3 +14,8 @@ Thumbs.db
 npm-debug.log*
 .env
 .env.*
+
+# Dev-server generated bundles (production uses hashed names)
+assets/js/app.bundle.js
+assets/js/scenes.bundle.js
+assets/js/models.data.js
