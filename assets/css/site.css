@@ -2431,6 +2431,10 @@ code {
 .no-webgl .seal-fallback,
 .no-webgl .btree-fallback,
 .no-webgl .drum-fallback { display: block; }
+/* No static preview on the critical path: the frame + legend stand in
+   until the lazy 3D bundles boot; the preview image loads only when
+   WebGL is unavailable (see boot3d). */
+.webgl-pending #core-canvas { visibility: hidden; }
 .no-webgl .core-controls { display: none; }
 .no-webgl .core-frame::before,
 .no-webgl .core-frame::after { display: none; }
@@ -3049,4 +3053,11 @@ code {
   font-size: 11px;
   min-width: 92px;
   text-align: right;
+}
+
+/* Below-fold plates skip style/layout/paint until near the viewport;
+   keeps first paint and Lighthouse TBT/LCP off the full-document cost. */
+.plate:not(.hero):not(.plate-film) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
 }

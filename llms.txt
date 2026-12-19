@@ -4,7 +4,7 @@
 
 - **Website**: https://ferric.tech/
 - **Repository**: https://github.com/VesperAkshay/sqlite-rs (currently hosted as `sqlite-rs` while the rename to Ferric is in progress)
-- **Current Release**: `v0.7.0` (`0.8.0-dev` on `main`)
+- **Current Release**: `v0.8.0` (prebuilt Linux/macOS/Windows binaries on GitHub Releases; no crates.io release yet)
 - **MSRV**: Rust 1.89 (Rust 2024 edition)
 - **License**: MIT
 
@@ -13,7 +13,7 @@
 - **Zero third-party crates**: `std`-only workspace; nothing else in `Cargo.lock`.
 - **100% Safe Rust**: workspace-wide `#![forbid(unsafe_code)]` with RAII `Page` / `PageMut` pin guards over an `O(1)` LRU `PageCache`.
 - **Format 3 Compatible**: Reads and writes standard SQLite `.db`, `DELETE` rollback journals, and `-wal` files.
-- **Differential Proof**: 120,000 / 120,000 interleaved SQL and crash steps passed against SQLite 3.54.1 across 12 runs and 480 deterministic seeds (0 state failures), plus 3,204 CLI fault-injection cases.
+- **Differential Proof**: 150,000 / 150,000 interleaved SQL and crash steps passed against SQLite 3.54.1 across 600 deterministic seeds (0 state failures, incl. `--swarm`/`--doublecheck`), plus 4,648 CLI fault-injection cases, 19/19 `sim_ci`, 7/7 `fault_exhaustive`.
 
 ## Workspace Crates
 
@@ -27,7 +27,7 @@
 
 ## Quick Start
 
-There is no `crates.io` release yet. Install from source or pin the git tag `v0.7.0`:
+There is no `crates.io` release yet. Download a prebuilt binary from https://github.com/VesperAkshay/sqlite-rs/releases/tag/v0.8.0, install from source, or pin the git tag `v0.8.0`:
 
 ```sh
 git clone https://github.com/VesperAkshay/sqlite-rs.git
@@ -40,20 +40,21 @@ In `Cargo.toml`:
 
 ```toml
 [dependencies]
-sqlite-core = { git = "https://github.com/VesperAkshay/sqlite-rs", tag = "v0.7.0" }
+sqlite-core = { git = "https://github.com/VesperAkshay/sqlite-rs", tag = "v0.8.0" }
 ```
 
 ## Scope & Caveats
 
 - Not a drop-in `libsqlite3` C API replacement; targets SQLite's on-disk Format 3, rollback-journal, and `-wal` protocols.
-- Supports live multi-process concurrency between Ferric processes in WAL mode. Known gap: concurrent writers in DELETE journal mode can lose a committed update — serialise writers in DELETE mode, or use WAL. Do not mix live Ferric processes with upstream `sqlite3` processes on the same database without quiescing first.
-- Not yet implemented: `WITHOUT ROWID` tables (planned for v0.8.0), `INSTEAD OF` view triggers, `VACUUM INTO`, `AUTOINCREMENT` semantics (keyword accepted; IDs can be reused), C API, loadable extensions.
+- Supports live multi-process concurrency between Ferric processes in both DELETE and WAL journal modes (sidecar lock files; contended writers get an explicit busy error). Do not mix live Ferric processes with upstream `sqlite3` processes on the same database without quiescing first.
+- Shipped in v0.8.0: `WITHOUT ROWID` tables, `INSTEAD OF` view triggers, `AUTOINCREMENT`/`sqlite_sequence`, `ALTER TABLE DROP COLUMN`, external/dirty-page spill, `auto_vacuum`/`incremental_vacuum`.
+- Not yet implemented (targeted for v0.9.0): `VACUUM INTO`/Backup API, `JSON1`, `ATTACH DATABASE`/`TEMP`, Rust UDFs/collations. Also not implemented: C API, loadable extensions. UTF-8 databases only; UTF-16 files are rejected without modification.
 
 ## Documentation
 
 - [Architecture](https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/architecture.md)
-- [Compatibility Matrix](https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/compatibility-matrix.md) (being updated; may lag the scope summary on ferric.tech)
+- [Compatibility Matrix](https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/compatibility-matrix.md)
 - [Storage Format](https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/storage-format.md)
 - [CLI Reference](https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/cli-reference.md)
 - [Benchmarks](https://github.com/VesperAkshay/sqlite-rs/blob/main/benchmarks/README.md)
-- [v0.7.0 Baseline](https://github.com/VesperAkshay/sqlite-rs/blob/main/benchmarks/baseline-v0.7.0.md)
+- [v0.8.0 Baseline](https://github.com/VesperAkshay/sqlite-rs/blob/main/benchmarks/baseline-v0.8.0.md)
