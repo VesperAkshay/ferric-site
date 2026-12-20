@@ -4,7 +4,7 @@
 //
 // - Re-embeds assets/models/*.glb into assets/js/models.data.js at startup
 //   and whenever a GLB changes (after `npm run build:models`).
-// - Rebuilds assets/js/app.bundle.js with esbuild on every src/ change.
+// - Rebuilds assets/js/app.bundle.js + scenes.bundle.js with esbuild on every src/ change.
 // - Serves the site at http://localhost:5174 and reloads open pages after
 //   each successful rebuild. Edits to index.html / site.css also reload.
 //
@@ -63,6 +63,8 @@ const MIME = {
   '.woff2': 'font/woff2',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
+  '.mp4': 'video/mp4',
+  '.xml': 'application/xml',
   '.md': 'text/plain; charset=utf-8',
 };
 
@@ -98,12 +100,37 @@ const server = http.createServer((req, res) => {
       .replace(/assets\/css\/site\.[a-f0-9]{8}\.css/g, 'assets/css/site.css')
       .replace(/assets\/js\/models\.[a-f0-9]{8}\.js/g, 'assets/js/models.data.js')
       .replace(/assets\/js\/app\.[a-f0-9]{8}\.js/g, 'assets/js/app.bundle.js')
+      .replace(/assets\/js\/scenes\.[a-f0-9]{8}\.js/g, 'assets/js/scenes.bundle.js')
       .replace('</body>', `${RELOAD_SNIPPET}\n</body>`);
     body = Buffer.from(devHtml);
   }
+  // Range support so <video> seeking works locally exactly as it does
+  // behind Cloudflare in production (no range = stalled/black player).
+  const range = req.headers.range && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+  if (range && (range[1] || range[2])) {
+    const size = body.length;
+    let start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+    let end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+    if (start > end || start >= size) {
+      res.writeHead(416, { 'Content-Range': `bytes */${size}` }).end();
+      return;
+    }
+    res.writeHead(206, {
+      'Content-Type': MIME[ext] || 'application/octet-stream',
+      'Cache-Control': 'no-store',
+      'Accept-Ranges': 'bytes',
+      'Content-Range': `bytes ${start}-${end}/${size}`,
+      'Content-Length': end - start + 1,
+    });
+    res.end(body.subarray(start, end + 1));
+    return;
+  }
+
   res.writeHead(200, {
     'Content-Type': MIME[ext] || 'application/octet-stream',
     'Cache-Control': 'no-store',
+    'Accept-Ranges': 'bytes',
+    'Content-Length': body.length,
   });
   res.end(body);
 });
@@ -111,29 +138,35 @@ const server = http.createServer((req, res) => {
 // --- esbuild watch --------------------------------------------------------
 embedModels();
 
-const ctx = await context({
-  entryPoints: [path.join(ROOT, 'src/main.js')],
-  bundle: true,
-  format: 'iife',
-  target: 'es2020',
-  outfile: path.join(ROOT, 'assets/js/app.bundle.js'),
-  sourcemap: 'inline',
-  legalComments: 'none',
-  logLevel: 'info',
-  plugins: [{
-    name: 'ferric-live-reload',
-    setup(build) {
-      build.onEnd((result) => {
-        if (result.errors.length) {
-          console.log('build failed — fix the error above; page not reloaded');
-          return;
-        }
-        broadcast();
-      });
-    },
-  }],
-});
-await ctx.watch();
+const reloadPlugin = {
+  name: 'ferric-live-reload',
+  setup(build) {
+    build.onEnd((result) => {
+      if (result.errors.length) {
+        console.log('build failed — fix the error above; page not reloaded');
+        return;
+      }
+      broadcast();
+    });
+  },
+};
+for (const [entry, outfile] of [
+  ['src/main.js', 'assets/js/app.bundle.js'],
+  ['src/scenes.js', 'assets/js/scenes.bundle.js'],
+]) {
+  const ctx = await context({
+    entryPoints: [path.join(ROOT, entry)],
+    bundle: true,
+    format: 'iife',
+    target: 'es2020',
+    outfile: path.join(ROOT, outfile),
+    sourcemap: 'inline',
+    legalComments: 'none',
+    logLevel: 'info',
+    plugins: [reloadPlugin],
+  });
+  await ctx.watch();
+}
 
 // Re-embed GLBs when models change; reload on html/css edits.
 const debounce = (fn, ms) => {

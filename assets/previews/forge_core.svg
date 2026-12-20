@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" role="img" aria-label="Forge Core: three stacked page plates on a cast-iron hex plinth, ringed by a WAL ring">
+  <rect width="720" height="720" fill="#e9e5dd"/>
+  <g stroke="#111113" stroke-width="3" fill="none">
+    <path d="M120 120h480M120 600h480M120 120v480M600 120v480" stroke-dasharray="2 10" opacity=".35"/>
+  </g>
+  <ellipse cx="360" cy="392" rx="252" ry="72" fill="none" stroke="#c7431f" stroke-width="10"/>
+  <ellipse cx="360" cy="392" rx="252" ry="72" fill="none" stroke="#111113" stroke-width="2" stroke-dasharray="4 14"/>
+  <circle cx="612" cy="392" r="16" fill="#a48d65" stroke="#111113" stroke-width="3"/>
+  <g stroke="#111113" stroke-width="4" stroke-linejoin="round">
+    <polygon points="360,470 520,540 360,612 200,540" fill="#2a2a2e"/>
+    <polygon points="200,540 360,612 360,652 200,580" fill="#17171a"/>
+    <polygon points="520,540 360,612 360,652 520,580" fill="#3a3a40"/>
+    <polygon points="360,392 492,452 360,512 228,452" fill="#d8d2c6"/>
+    <polygon points="228,452 360,512 360,540 228,480" fill="#b9b1a1"/>
+    <polygon points="492,452 360,512 360,540 492,480" fill="#c9c1b0"/>
+    <polygon points="360,318 478,372 360,426 242,372" fill="#e9e5dd"/>
+    <polygon points="242,372 360,426 360,452 242,398" fill="#c9c1b0"/>
+    <polygon points="478,372 360,426 360,452 478,398" fill="#d8d2c6"/>
+    <polygon points="360,244 464,292 360,340 256,292" fill="#f4f1ea"/>
+    <polygon points="256,292 360,340 360,364 256,316" fill="#d8d2c6"/>
+    <polygon points="464,292 360,340 360,364 464,316" fill="#e9e5dd"/>
+  </g>
+  <g fill="#c7431f">
+    <circle cx="360" cy="292" r="9"/>
+    <circle cx="360" cy="372" r="9"/>
+    <circle cx="360" cy="452" r="9"/>
+  </g>
+  <g font-family="monospace" font-size="21" letter-spacing="3" fill="#111113">
+    <text x="360" y="150" text-anchor="middle">FORGE CORE</text>
+    <text x="360" y="182" text-anchor="middle" font-size="15" fill="#c7431f">4KB PAGE STACK · WAL RING</text>
+    <text x="360" y="688" text-anchor="middle" font-size="15">Fe-26 PLINTH</text>
+  </g>
+</svg>
