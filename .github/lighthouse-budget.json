@@ -27,6 +27,14 @@
       {
         "resourceType": "font",
         "budget": 200
+      },
+      {
+        "resourceType": "script",
+        "budget": 750
+      },
+      {
+        "resourceType": "image",
+        "budget": 350
       }
     ]
   }

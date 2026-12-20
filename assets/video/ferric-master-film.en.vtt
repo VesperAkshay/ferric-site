@@ -1,0 +1,82 @@
+WEBVTT
+
+00:00.190 --> 00:02.320
+We rebuilt SQLite in safe Rust.
+
+00:02.770 --> 00:04.050
+And published where it's slower.
+
+00:04.870 --> 00:07.438
+SQLite is everywhere. Its engine
+
+00:07.448 --> 00:09.088
+is C. Ferric reads and writes
+
+00:09.158 --> 00:10.778
+the same Format 3 files.
+
+00:11.564 --> 00:13.290
+Seven crates. Zero C.
+
+00:13.400 --> 00:17.304
+Zero third-party crates. Unsafe code: forbidden.
+
+00:18.148 --> 00:21.468
+Version 0.8.0 is shipped. WITHOUT
+
+00:21.468 --> 00:23.940
+ROWID. Spill to disk. Auto
+
+00:24.040 --> 00:27.438
+vacuum. Multi-process, in DELETE and WAL.
+
+00:28.318 --> 00:30.468
+INSTEAD OF triggers. Drop column.
+
+00:30.968 --> 00:33.070
+AUTOINCREMENT that never reuses an ID.
+
+00:33.844 --> 00:37.024
+Proof? 150,000 differential steps.
+
+00:37.444 --> 00:40.134
+600 seeds. Zero divergence.
+
+00:40.664 --> 00:43.414
+Plus 4,648 fault cases.
+
+00:44.295 --> 00:47.675
+Speed? Q1 at 0.40 times.
+
+00:48.090 --> 00:52.365
+Q14 at 0.61. Q4, near parity.
+
+00:53.143 --> 00:56.430
+Honestly? Q19 is 3.37 times
+
+00:56.433 --> 01:00.670
+slower. One WAL regression: 49.98
+
+01:00.670 --> 01:02.653
+times. Listed, not hidden.
+
+01:03.520 --> 01:05.120
+VACUUM INTO and JSON1
+
+01:05.120 --> 01:07.220
+wait for 0.9. Not
+
+01:07.220 --> 01:09.060
+a drop-in replacement. Yet.
+
+01:09.963 --> 01:12.313
+Binaries for Linux, macOS, and
+
+01:12.313 --> 01:16.050
+Windows. Pin 0.8.0. Clone it.
+
+01:16.490 --> 01:17.100
+Run it on a
+
+01:17.100 --> 01:19.303
+copy. Start at ferric.tech.

@@ -52,10 +52,21 @@ function b64ToArrayBuffer(b64) {
  * the Sculta part names.
  */
 export async function loadModel(name) {
+  // Normal path: fetch the .glb on demand (hero on boot, below-fold scenes
+  // when their canvas nears the viewport) so no base64 bundle is shipped.
+  // The embedded bundle is loaded only under file://, where fetch of local
+  // files is blocked; if it is present, prefer it.
   const b64 = (window.FERRIC_MODELS || window.SQLITE_RS_MODELS || {})[name];
-  if (!b64) throw new Error('Missing 3D model: ' + name);
+  let buf;
+  if (b64) {
+    buf = b64ToArrayBuffer(b64);
+  } else {
+    const res = await fetch('assets/models/' + name + '.glb');
+    if (!res.ok) throw new Error('Missing 3D model: ' + name + ' (HTTP ' + res.status + ')');
+    buf = await res.arrayBuffer();
+  }
   const loader = new GLTFLoader();
-  const gltf = await loader.parseAsync(b64ToArrayBuffer(b64), '');
+  const gltf = await loader.parseAsync(buf, '');
   const src = gltf.scene;
   src.updateMatrixWorld(true);
   const meshes = [];

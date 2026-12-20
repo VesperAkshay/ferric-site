@@ -1,0 +1,14 @@
+# CSP hashes in _headers / index.html only match with LF line endings.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.glb binary
+*.woff2 binary
+*.mp4 binary
+*.webm binary
+*.ico binary
+# .sculta sources are plain text (verified) — keep LF normalization.
+*.sculta text eol=lf

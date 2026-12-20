@@ -694,6 +694,7 @@ function wireCommandPalette(stockToggle) {
     { kind: 'SECTION', title: 'Benchmark Scorecard', sub: 'DELETE+FULL, WAL+NORMAL, WAL+FULL vs SQLite C', action: () => { location.hash = '#benchmarks'; } },
     { kind: 'SECTION', title: 'Quick Start (CLI & Rust API)', sub: 'git clone, cargo install, Cargo.toml', action: () => { location.hash = '#quickstart'; } },
     { kind: 'SECTION', title: 'Scope & Compatibility', sub: 'Multi-process locking & unsupported items', action: () => { location.hash = '#scope'; } },
+    { kind: 'SECTION', title: 'Who It\'s For & Comparison', sub: 'Ferric vs C SQLite, rusqlite, Turso Database', action: () => { location.hash = '#compare'; } },
     { kind: 'SECTION', title: 'Roadmap (v0.9.0)', sub: 'JSON1, ATTACH/TEMP, VACUUM INTO, UDFs', action: () => { location.hash = '#roadmap'; } },
     { kind: 'SECTION', title: 'Documentation', sub: 'Source-of-truth repository docs', action: () => { location.hash = '#docs'; } },
     ...CAPABILITIES.map((c) => ({
@@ -1423,7 +1424,9 @@ async function boot() {
       // Inject the embedded GLBs and the Three.js scene bundle only now —
       // neither blocks first paint or interactivity of the UI above.
       const host = document.querySelector('script[data-scenes]');
-      if (!window.FERRIC_MODELS && host && host.dataset.models) {
+      // GLBs are fetched on demand by stage.js; the base64 models bundle is
+      // only needed under file:// where fetch of local files is blocked.
+      if (window.location.protocol === 'file:' && !window.FERRIC_MODELS && host && host.dataset.models) {
         await loadScript(host.dataset.models);
       }
       if (!window.__ferricScenes && host && host.dataset.scenes) {
@@ -1470,6 +1473,11 @@ async function boot() {
               job.assign(scene);
               registerStage(scene, e.target);
             }).catch((err) => {
+              // Fetch/parse failure: show this figure's static preview
+              // instead of leaving a blank canvas.
+              const fig = e.target.closest('figure') || e.target.parentElement;
+              if (fig) fig.classList.add('stage-failed');
+              showStaticFallbacks();
               console.warn('[ferric] Lazy WebGL stage failed.', err);
             });
           }
