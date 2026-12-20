@@ -50,6 +50,12 @@ sqlite-core = { git = "https://github.com/VesperAkshay/sqlite-rs", tag = "v0.8.0
 - Shipped in v0.8.0: `WITHOUT ROWID` tables, `INSTEAD OF` view triggers, `AUTOINCREMENT`/`sqlite_sequence`, `ALTER TABLE DROP COLUMN`, external/dirty-page spill, `auto_vacuum`/`incremental_vacuum`.
 - Not yet implemented (targeted for v0.9.0): `VACUUM INTO`/Backup API, `JSON1`, `ATTACH DATABASE`/`TEMP`, Rust UDFs/collations. Also not implemented: C API, loadable extensions. UTF-8 databases only; UTF-16 files are rejected without modification.
 
+## Who It's For / Comparison
+
+- For: Rust projects wanting SQLite-format files with no C toolchain/FFI/third-party crates, auditable under `forbid(unsafe_code)`, using the Rust API or CLI; multi-process Ferric in DELETE/WAL.
+- Not yet for: drop-in libsqlite3/C API/extensions, VACUUM INTO/JSON1/ATTACH/TEMP/UDFs (v0.9.0), mixing live Ferric + upstream sqlite3 on one DB, crates.io dependency.
+- Comparison (qualitative, last checked 2026-12-20): C SQLite is the C reference with full C API/extensions; rusqlite is a Rust FFI wrapper over C SQLite; Turso Database (formerly Limbo) is a Rust rewrite claiming file-format + C API compatibility, pre-1.0. Ferric's differentiators: zero C FFI, zero third-party crates, `forbid(unsafe_code)`.
+
 ## Documentation
 
 - [Architecture](https://github.com/VesperAkshay/sqlite-rs/blob/main/docs/architecture.md)

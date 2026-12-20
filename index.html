@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ferric — SQLite Format 3, forged in safe Rust</title>
-  <meta name="description" content="Ferric v0.8.0 is a clean-room, safe-Rust SQLite Format 3 engine: zero C FFI, zero third-party crates, 150,000 differential steps of parity against SQLite 3.54.1, and benchmarks reported warts and all." />
+  <title>Ferric — a SQLite-compatible database engine in 100% safe Rust</title>
+  <meta name="description" content="Ferric is a SQLite-compatible database engine written in 100% safe Rust (v0.8.0): zero C FFI, zero third-party crates, 150,000 differential steps of parity against SQLite 3.54.1, and benchmarks reported warts and all." />
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#E8E4DC" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -12,7 +12,7 @@
   <meta name="author" content="VesperAkshay" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uUGmDm2m+kyxsQfY9JekgESPCeDIcWy/nB46TozgxMM='; style-src 'self' 'sha256-x0v9BKssj0rSEjXYY8AyqO2EoGI8U+CW7v2Whx1v9f8='; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';" />
   <link rel="canonical" href="https://ferric.tech/" />
-  <meta property="og:title" content="Ferric — SQLite Format 3, forged in safe Rust" />
+  <meta property="og:title" content="Ferric — a SQLite-compatible database engine in 100% safe Rust" />
   <meta property="og:description" content="A clean-room SQLite Format 3 engine in safe Rust. Zero C FFI, zero third-party crates, 150,000 differential steps of parity against SQLite 3.54.1." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://ferric.tech/" />
@@ -23,14 +23,15 @@
   <meta property="og:image:height" content="756" />
   <meta property="og:image:alt" content="ferric.tech — SQLite Format 3, forged in safe Rust. Isometric bone-paper page stack on a cast-iron hex plinth with vermilion oxide ring." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Ferric — SQLite Format 3, forged in safe Rust" />
+  <meta name="twitter:title" content="Ferric — a SQLite-compatible database engine in 100% safe Rust" />
   <meta name="twitter:description" content="A clean-room SQLite Format 3 engine in safe Rust. Zero C FFI, zero third-party crates, 150,000 differential steps of parity against SQLite 3.54.1." />
   <meta name="twitter:image" content="https://ferric.tech/assets/img/og-card.jpg" />
   <meta name="twitter:image:alt" content="ferric.tech — SQLite Format 3, forged in safe Rust." />
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
-  <link rel="apple-touch-icon" href="assets/img/ferric-icon.jpg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png" />
   <script type="application/ld+json">
-    {
+    [{
       "@context": "https://schema.org",
       "@type": "SoftwareSourceCode",
       "name": "Ferric",
@@ -46,10 +47,17 @@
       "license": "https://opensource.org/licenses/MIT",
       "author": {
         "@type": "Person",
-        "name": "VesperAkshay",
-        "url": "https://github.com/VesperAkshay"
+        "name": "<YOUR FULL NAME>",
+        "url": "<PORTFOLIO_URL>"
       }
-    }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Ferric",
+      "url": "https://ferric.tech/",
+      "description": "A SQLite-compatible database engine in 100% safe Rust."
+    }]
   </script>
 
   <!-- Restore the saved stock before first paint -->
@@ -72,7 +80,7 @@
   <link rel="preload" href="assets/fonts/syne-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin />
 
-  <link rel="stylesheet" href="assets/css/site.a7779847.css" />
+  <link rel="stylesheet" href="assets/css/site.20ba4bb5.css" />
   <noscript>
     <style>
       .core-fallback, .seal-fallback, .btree-fallback, .drum-fallback { display: block !important; }
@@ -152,10 +160,10 @@
         <div class="hero-body">
           <div class="hero-copy">
             <p class="meta hero-eyebrow"><span class="oxide">OVERTURE</span> // CLEAN-ROOM RELATIONAL ENGINE</p>
-            <h1 class="hero-title" id="hero-title">
+            <p class="hero-title" aria-hidden="true">
               <span class="hero-word-1 f-grotesk">ferric</span><span class="hero-word-rs f-serif">.tech</span>
-            </h1>
-            <p class="hero-tagline f-serif">Format 3, forged in <em>safe Rust</em>.</p>
+            </p>
+            <h1 class="hero-tagline f-serif" id="hero-title">A SQLite-compatible database engine in <em>100% safe Rust</em>.</h1>
             <p class="hero-lede">
               A clean-room engine that reads and writes standard SQLite <code>.db</code>, journal, and <code>-wal</code> files: zero C FFI, zero third-party crates, <code>#![forbid(unsafe_code)]</code>. <strong>v0.8.0 is shipped.</strong>
             </p>
@@ -262,6 +270,7 @@
         <div>
           <div class="plate-kicker meta"><span class="oxide">BRIEFING / 80-SECOND FILM</span><span>00.B / THE STORY — PROBLEM, ARCHITECTURE, PROOF &amp; HONEST LIMITS</span></div>
           <h2 class="plate-title f-grotesk" id="film-title">Watch the engine <span class="f-serif italic">in eighty seconds.</span></h2>
+          <p class="plate-intro">A short film explaining what Ferric is, how it is tested, where it is slower, and how to try it.</p>
         </div>
         <div class="film-chapters" id="film-chapters" role="group" aria-label="Jump to video chapter">
           <button type="button" class="bracket-tab is-active" data-seek="0">01 PROBLEM</button>
@@ -286,6 +295,7 @@
             aria-label="Ferric 80-second product briefing video covering the problem, 7-crate architecture, benchmark wins, honest bottlenecks, and the roadmap."
           >
             <source src="assets/video/ferric-master-film.mp4" type="video/mp4" />
+            <track kind="captions" srclang="en" label="English" src="assets/video/ferric-master-film.en.vtt" default />
             Your browser cannot play this video inline.
             <a href="assets/video/ferric-master-film.mp4">Open the MP4 directly</a>.
           </video>
@@ -324,6 +334,7 @@
       <header class="plate-head">
         <div class="plate-kicker meta"><span class="oxide">ACT I / THE CLAIM</span><span>01 / SPECIFICATION — WHAT FERRIC IS, AND ISN’T</span></div>
         <h2 class="plate-title f-grotesk" id="spec-title">A database engine, <span class="f-serif italic">not a wrapper.</span></h2>
+        <p class="plate-intro">This section explains what Ferric is: a complete database engine written from scratch in Rust, not a binding around the C library.</p>
       </header>
 
       <div class="spec-grid">
@@ -376,7 +387,7 @@
         <div class="arch-visual">
           <figure class="btree-frame">
             <canvas id="btree-canvas" role="img" aria-label="Animated 3D B-tree seek: a brass bead walks from the root page through a branch page to a leaf page while the active page glows oxide. The camera drifts slowly."></canvas>
-            <img class="btree-fallback" src="assets/previews/btree_rig.png" width="900" height="900" loading="lazy" decoding="async" alt="B-tree rig: one root page, three branch pages, and six leaf pages joined by brass guides on a cast-iron bed." />
+            <picture><source type="image/webp" srcset="assets/previews/btree_rig.webp" /><img class="btree-fallback" src="assets/previews/btree_rig.png" width="900" height="900" loading="lazy" decoding="async" alt="B-tree rig: one root page, three branch pages, and six leaf pages joined by brass guides on a cast-iron bed." /></picture>
             <figcaption class="meta">FIG 02.A — B-TREE PAGE HIERARCHY</figcaption>
           </figure>
           <div class="engine-story-copy" aria-label="Anatomy of a seek">
@@ -488,7 +499,7 @@
       <div class="durability-grid">
         <figure class="drum-frame">
           <canvas id="drum-canvas" role="img" aria-label="Animated 3D WAL drum: a cast-iron cylinder ringed with alternating oxide and bone journal frames, a brass read head, a checkpoint hoop, and a hot commit bead circling overhead."></canvas>
-          <img class="drum-fallback" src="assets/previews/wal_drum.png" width="900" height="900" loading="lazy" decoding="async" alt="WAL drum: a cast-iron cylinder ringed with journal frames on a plinth, under a brass read head." />
+          <picture><source type="image/webp" srcset="assets/previews/wal_drum.webp" /><img class="drum-fallback" src="assets/previews/wal_drum.png" width="900" height="900" loading="lazy" decoding="async" alt="WAL drum: a cast-iron cylinder ringed with journal frames on a plinth, under a brass read head." /></picture>
           <figcaption class="meta">FIG 02.B — WRITE-AHEAD LOG CYCLE</figcaption>
         </figure>
 
@@ -803,6 +814,7 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
       <header class="plate-head">
         <div class="plate-kicker meta"><span class="oxide">ACT VII / THE EDGES</span><span>07 / SCOPE &amp; COMPATIBILITY — READ BEFORE YOU SWAP OUT LIBSQLITE3</span></div>
         <h2 class="plate-title f-grotesk" id="scope-title">Know the edges <span class="f-serif italic">before you switch.</span></h2>
+        <p class="plate-intro">This section lists what Ferric does not do yet, so you can decide whether it fits your project today.</p>
       </header>
 
       <div class="scope-callout">
@@ -859,6 +871,63 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
           <p class="scope-foot">All of this is built under <code>#![forbid(unsafe_code)]</code> using <code>std</code>-only primitives, which is exactly why the lock protocol differs from upstream C SQLite.</p>
         </article>
       </div>
+    </section>
+
+
+    <!-- ======================================================================
+         PLATE 07.B — WHO IT'S FOR / COMPARISON
+         ====================================================================== -->
+    <section class="plate plate-compare" id="compare" aria-labelledby="compare-title">
+      <header class="plate-head">
+        <div class="plate-kicker meta"><span class="oxide">ACT VII.B / THE FIT</span><span>07.B / WHO IT'S FOR — AND HOW IT COMPARES</span></div>
+        <h2 class="plate-title f-grotesk" id="compare-title">Who it's for, <span class="f-serif italic">who it isn't.</span></h2>
+        <p class="plate-intro">A plain summary of who should consider Ferric today, who should not, and how it compares with C SQLite, rusqlite, and Turso Database.</p>
+      </header>
+
+      <div class="scope-grid">
+        <article class="scope-card">
+          <div class="meta oxide">WHO IT'S FOR</div>
+          <ul class="scope-list scope-list--yes">
+            <li>Rust projects that want a SQLite-format database with no C toolchain, no C FFI, and no third-party crates</li>
+            <li>Teams that want to audit the whole engine under <code>#![forbid(unsafe_code)]</code></li>
+            <li>Apps that read/write standard <code>.db</code>, journal, and <code>-wal</code> files and can use the Rust API or CLI directly</li>
+            <li>Multi-process Ferric deployments in DELETE or WAL mode</li>
+          </ul>
+        </article>
+        <article class="scope-card">
+          <div class="meta oxide">WHO IT ISN'T FOR (YET)</div>
+          <ul class="scope-list">
+            <li>Anyone needing a drop-in <code>libsqlite3</code> replacement, the SQLite C API, or loadable extensions</li>
+            <li>Projects needing <code>VACUUM INTO</code>, JSON1, <code>ATTACH</code>/<code>TEMP</code>, or Rust UDFs today (targeted for v0.9.0)</li>
+            <li>Workloads mixing live Ferric and upstream <code>sqlite3</code> processes on one database</li>
+            <li>Anyone who needs a crates.io dependency today — pin the git tag <code>v0.8.0</code> or use a prebuilt binary</li>
+          </ul>
+        </article>
+      </div>
+
+      <article class="scope-card scope-card--table" style="margin-top:24px;">
+        <div class="meta oxide">HOW IT COMPARES — QUALITATIVE ONLY, NO BENCHMARKS</div>
+        <div style="overflow-x:auto;">
+        <table class="scope-table">
+          <thead>
+            <tr><th scope="col"></th><th scope="col">Ferric (sqlite-rs)</th><th scope="col">C SQLite</th><th scope="col">rusqlite</th><th scope="col">Turso Database (formerly Limbo)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Implementation</td><td>Rust, clean-room engine</td><td>C</td><td>Rust wrapper — not an engine</td><td>Rust rewrite</td></tr>
+            <tr><td>C dependency</td><td>None: zero C FFI, zero third-party crates</td><td>It is the C library; self-contained</td><td>Yes: system SQLite or bundled C source</td><td>No C SQLite engine; transitive native deps unverified</td></tr>
+            <tr><td>Unsafe code</td><td>None: <code>#![forbid(unsafe_code)]</code></td><td>N/A — C codebase</td><td>Unsafe at the FFI boundary; some <code>unsafe fn</code> APIs</td><td>Unverified — no zero-unsafe claim found</td></tr>
+            <tr><td>File format</td><td>SQLite Format 3</td><td>Defines the format</td><td>Full, via the C engine</td><td>Compatible, "not at 100% yet" (tracking SQLite 3.50.4)</td></tr>
+            <tr><td>C API / extensions</td><td>No C API, no extensions</td><td>Yes: canonical C API + loadable extensions</td><td>Rust API over the C API; optional extension features</td><td>C API compatibility claimed; loadable extensions unverified</td></tr>
+            <tr><td>Maturity</td><td>v0.8.0 shipped; no crates.io release yet</td><td>Since 2000; most widely deployed database</td><td>Long-lived wrapper (0.44.0)</td><td>Pre-1.0, active development; runs in production per the project, backups advised until 1.0</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p class="scope-foot">Last checked: 2026-12-20, from official sources:
+          <a class="inline-link" href="https://www.sqlite.org/about.html" target="_blank" rel="noopener noreferrer">sqlite.org</a>,
+          <a class="inline-link" href="https://github.com/rusqlite/rusqlite" target="_blank" rel="noopener noreferrer">rusqlite README</a>,
+          <a class="inline-link" href="https://github.com/tursodatabase/turso" target="_blank" rel="noopener noreferrer">Turso Database README</a>.
+          Cells marked "unverified" had no supporting statement in the official source checked.</p>
+      </article>
     </section>
 
     <!-- ======================================================================
@@ -998,7 +1067,7 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
       <footer class="colophon">
         <div class="colophon-main">
           <figure class="makers-mark">
-            <img src="assets/img/makers-mark.jpg" width="864" height="1152" loading="lazy" decoding="async" alt="Engraved Ferric maker's mark: a mechanical anvil, B-tree, and gear emblem inscribed FERRIC and VESPERAKSHAY." />
+            <picture><source type="image/webp" srcset="assets/img/makers-mark.webp" /><img src="assets/img/makers-mark.jpg" width="864" height="1152" loading="lazy" decoding="async" alt="Engraved Ferric maker's mark: a mechanical anvil, B-tree, and gear emblem inscribed FERRIC and VESPERAKSHAY." /></picture>
             <figcaption class="meta">MAKER’S MARK — VESPERAKSHAY</figcaption>
           </figure>
           <div class="colophon-text">
@@ -1047,6 +1116,6 @@ fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
   <div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
 
   <!-- UI runtime; Three.js scenes + embedded GLBs load lazily on idle -->
-  <script defer src="assets/js/app.310b6b53.js" data-scenes="assets/js/scenes.4875ae5e.js" data-models="assets/js/models.fd81bf55.js"></script>
+  <script defer src="assets/js/app.f9ecfcf3.js" data-scenes="assets/js/scenes.4d98a29a.js" data-models="assets/js/models.fd81bf55.js"></script>
 </body>
 </html>

@@ -6,6 +6,10 @@
 //
 // Requires network access the first time so `npx -y sculta-3d` can fetch the CLI.
 import { spawnSync } from 'node:child_process';
+// Optional GLB shrink (no WASM decoders — CSP): FERRIC_OPTIMIZE_GLB=1 runs
+// `npx -y @gltf-transform/cli optimize --compress quantize` style passes
+// (dedup/prune/weld/quantize; KHR_mesh_quantization is native in Three.js).
+// Compare against assets/previews/*.png after; drop if anything differs.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

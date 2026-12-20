@@ -1,0 +1,59 @@
+WEBVTT
+NOTE Transcribed with whisper.cpp (ggml-base.en) from the film audio;
+NOTE proper nouns corrected (Ferric, WAL, WITHOUT ROWID, repo name).
+
+00:00:00.000 --> 00:00:05.880
+First, the problem: Rust SQLite bindings wrap C with unsafe FFI.
+
+00:00:05.880 --> 00:00:10.520
+Ferric is a clean-room Format 3 engine in 100% safe Rust.
+
+00:00:10.520 --> 00:00:16.160
+Zero crates, zero divergence across 120,000 steps.
+
+00:00:16.160 --> 00:00:18.480
+Chapter 2: how Ferric works.
+
+00:00:18.480 --> 00:00:24.240
+Queries walk 7 crates: zero-copy parser, DP planner, RAII page pins,
+
+00:00:24.240 --> 00:00:29.080
+O(1) LRU cache, and checksum WAL recovery.
+
+00:00:29.080 --> 00:00:30.800
+Now, what works well today.
+
+00:00:30.800 --> 00:00:36.480
+Version 0.7.0 ships window functions, triggers, and savepoints.
+
+00:00:36.480 --> 00:00:41.640
+GROUP BY runs 2.6x faster than C SQLite.
+
+00:00:41.640 --> 00:00:43.800
+Next, the honest bottlenecks.
+
+00:00:43.800 --> 00:00:46.600
+In-transaction lookups are 5x slower.
+
+00:00:46.600 --> 00:00:53.520
+WAL updates lag C, and there is no C API or crates.io release yet.
+
+00:00:53.520 --> 00:00:56.800
+Finally, what's coming in version 0.8?
+
+00:00:56.800 --> 00:01:02.310
+On the anvil: sort and hash-join spill, dirty-page spill,
+persistent cursors, and
+
+00:01:02.310 --> 00:01:04.520
+WITHOUT ROWID.
+
+00:01:04.520 --> 00:01:13.440
+To try it today, clone VesperAkshay/sqlite-rs, install the
+sqlite-cli, or pin version 0.7.0,
+
+00:01:13.440 --> 00:01:15.080
+Rust 1.89.
+
+00:01:15.080 --> 00:01:17.960
+Read the matrix and benchmarks at ferric.tech.

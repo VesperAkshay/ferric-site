@@ -90,3 +90,10 @@ html = html
   .replace(/assets\/js\/scenes\.(?:bundle|[a-f0-9]{8})\.js/g, `assets/js/${scenesFile}`);
 fs.writeFileSync(htmlPath, html);
 console.log('updated index.html asset references');
+// Keep 404.html on the same hashed stylesheet.
+const nfPath = path.join(ROOT, '404.html');
+if (fs.existsSync(nfPath)) {
+  const nf = fs.readFileSync(nfPath, 'utf8')
+    .replace(/assets\/css\/site(?:\.[a-f0-9]{8})?\.css/g, `assets/css/${cssFile}`);
+  fs.writeFileSync(nfPath, nf);
+}
